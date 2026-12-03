@@ -82,6 +82,23 @@ describe("buildRivalNarrative", () => {
 });
 
 describe("buildRivalCompetitiveCopy", () => {
+  it("gives dominate / trail copy on a clear lead", () => {
+    const copy = buildRivalCompetitiveCopy({
+      playerName: "Edgardo",
+      rivalName: "Zaid",
+      wins: 5,
+      losses: 1,
+      draws: 2,
+      timesFaced: 8,
+    });
+    expect(copy.nextForPlayer).toBe(
+      "Has dominado los encuentros contra Zaid. Sigue así."
+    );
+    expect(copy.nextForRival).toBe(
+      "La serie te exige carácter. Acorta distancia y cambia el relato."
+    );
+  });
+
   it("returns dual next-meeting lines for a 4–3 series", () => {
     const copy = buildRivalCompetitiveCopy({
       playerName: "Edgardo",
@@ -92,8 +109,12 @@ describe("buildRivalCompetitiveCopy", () => {
       timesFaced: 7,
     });
     expect(copy.listMessage).toContain("puede igualar");
-    expect(copy.nextForPlayer).toContain("Defiende la ventaja");
-    expect(copy.nextForRival).toContain("empate a una victoria");
+    expect(copy.nextForPlayer).toBe(
+      "Lideras por un cruce ante Zaid. Cuida la ventaja."
+    );
+    expect(copy.nextForRival).toBe(
+      "Estás a una victoria de igualar ante Edgardo. El momento es ahora."
+    );
   });
 
   it("returns dual lines for a 4–1 lead with draws", () => {
@@ -105,9 +126,10 @@ describe("buildRivalCompetitiveCopy", () => {
       draws: 2,
       timesFaced: 7,
     });
-    expect(copy.nextForPlayer).toContain("ya tiene 4 victorias");
-    expect(copy.nextForRival).toContain("remontada");
-    expect(copy.nextForRival).toContain("4–2");
+    expect(copy.nextForPlayer).toBe(
+      "Has dominado los encuentros contra Zaid. Sigue así."
+    );
+    expect(copy.nextForRival).toMatch(/desventaja|remontada|carácter/);
   });
 
   it("shares the same next line on a 2–2 series", () => {
@@ -120,7 +142,7 @@ describe("buildRivalCompetitiveCopy", () => {
       timesFaced: 4,
     });
     expect(copy.nextForPlayer).toBe(
-      "Dos victorias por lado. ¿Quién se queda con la tercera?"
+      "Dos victorias por lado. La rivalidad está en su punto más fino."
     );
     expect(copy.nextForRival).toBe(copy.nextForPlayer);
   });
@@ -140,7 +162,7 @@ describe("buildRivalCompetitiveCopy", () => {
     expect(copy.nextForRival).toBe(copy.nextForPlayer);
   });
 
-  it("flips perspective on the inverse profile", () => {
+  it("flips dominate message on the inverse profile", () => {
     const fromEdgardo = buildRivalCompetitiveCopy({
       playerName: "Edgardo",
       rivalName: "Zaid",
@@ -157,8 +179,27 @@ describe("buildRivalCompetitiveCopy", () => {
       draws: 2,
       timesFaced: 7,
     });
-    expect(fromEdgardo.nextForPlayer).toContain("Edgardo");
-    expect(fromZaid.nextForPlayer).toContain("remontada");
-    expect(fromZaid.nextForRival).toContain("Edgardo");
+    expect(fromEdgardo.nextForPlayer).toContain("Has dominado");
+    expect(fromEdgardo.nextForPlayer).toContain("Zaid");
+    expect(fromZaid.nextForRival).toContain("Has dominado");
+    expect(fromZaid.nextForRival).toContain("Zaid");
+    expect(fromZaid.nextForPlayer).toMatch(/desventaja|carácter|oportunidad/);
+  });
+
+  it("addresses a shutout deficit without a first win", () => {
+    const copy = buildRivalCompetitiveCopy({
+      playerName: "Edgardo",
+      rivalName: "Nevyl",
+      wins: 0,
+      losses: 2,
+      draws: 0,
+      timesFaced: 2,
+    });
+    expect(copy.nextForPlayer).toBe(
+      "Aún no tienes victoria ante Nevyl. Cada cruce es una oportunidad."
+    );
+    expect(copy.nextForRival).toBe(
+      "Has dominado los encuentros contra Edgardo. Sigue así."
+    );
   });
 });
