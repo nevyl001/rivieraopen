@@ -21,26 +21,42 @@ export interface GroupedPlayerHistory {
   distinctEventCount: number;
 }
 
-function calendarParts(fecha: string): { year: number; month: number } | null {
-  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha.trim());
+/**
+ * Día civil que ve la ficha. Un YYYY-MM-DD no cambia de zona.
+ * Un instante se resuelve en la zona indicada.
+ */
+export function historyCalendarDay(
+  fecha: string,
+  timeZone: string = HISTORY_SPORT_TIME_ZONE
+): string | null {
+  const value = fecha.trim();
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (dateOnly) {
     const month = Number(dateOnly[2]);
-    if (month < 1 || month > 12) return null;
-    return { year: Number(dateOnly[1]), month };
+    const day = Number(dateOnly[3]);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    return `${dateOnly[1]}-${dateOnly[2]}-${dateOnly[3]}`;
   }
 
-  const parsed = new Date(fecha);
+  const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return null;
-
   const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: HISTORY_SPORT_TIME_ZONE,
+    timeZone,
     year: "numeric",
     month: "2-digit",
+    day: "2-digit",
   }).formatToParts(parsed);
-  const year = Number(parts.find((part) => part.type === "year")?.value);
-  const month = Number(parts.find((part) => part.type === "month")?.value);
-  if (!year || month < 1 || month > 12) return null;
-  return { year, month };
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
+  if (!year || !month || !day) return null;
+  return `${year}-${month}-${day}`;
+}
+
+function calendarParts(fecha: string): { year: number; month: number } | null {
+  const day = historyCalendarDay(fecha);
+  if (!day) return null;
+  return { year: Number(day.slice(0, 4)), month: Number(day.slice(5, 7)) };
 }
 
 /**

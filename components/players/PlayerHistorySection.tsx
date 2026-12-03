@@ -14,8 +14,8 @@ import { useTranslation } from "@/lib/hooks/useTranslation";
 import { eventTypeLabel } from "@/lib/playerPassportAnalyticsService";
 import {
   groupPlayerHistory,
+  historyCalendarDay,
   HISTORY_MONTH_PAGE_SIZE,
-  HISTORY_SPORT_TIME_ZONE,
   type HistoryMonthGroup,
 } from "@/lib/playerHistoryGrouping";
 
@@ -64,7 +64,7 @@ function monthHeading(year: number, month: number, locale: string) {
 
 function HistoryEventCard({ event }: { event: PassportHistoryEvent }) {
   const [open, setOpen] = useState(false);
-  const { t, formatDate, formatShortDate } = useTranslation("rankings");
+  const { t, formatShortDate } = useTranslation("rankings");
 
   const placement = placementLabel(event.posicionFinal, t);
   const hasMatches = event.partidos.length > 0;
@@ -99,17 +99,8 @@ function HistoryEventCard({ event }: { event: PassportHistoryEvent }) {
               {event.nombre}
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#A1AAB8] lg:text-xs">
-              {event.fecha && (
-                <span>
-                  {/^\d{4}-\d{2}-\d{2}$/.test(event.fecha.trim())
-                    ? formatShortDate(event.fecha)
-                    : formatDate(event.fecha, {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                        timeZone: HISTORY_SPORT_TIME_ZONE,
-                      })}
-                </span>
+              {event.fecha && historyCalendarDay(event.fecha) && (
+                <span>{formatShortDate(historyCalendarDay(event.fecha) as string)}</span>
               )}
               {event.fecha && <span className="text-[#2A2F38]">·</span>}
               <span>{eventTypeLabel(event.tipoEvento)}</span>

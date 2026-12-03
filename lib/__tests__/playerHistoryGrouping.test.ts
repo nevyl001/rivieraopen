@@ -1,5 +1,8 @@
 import type { PassportHistoryEvent } from "@/lib/types/playerPassport";
-import { groupPlayerHistory } from "@/lib/playerHistoryGrouping";
+import {
+  groupPlayerHistory,
+  historyCalendarDay,
+} from "@/lib/playerHistoryGrouping";
 
 function event(
   partial: Partial<PassportHistoryEvent> & Pick<PassportHistoryEvent, "id">
@@ -70,6 +73,39 @@ describe("groupPlayerHistory", () => {
       event({ id: "edge", fecha: "2026-11-01" }),
     ]);
     expect(grouped.monthsByYear.get(2026)?.[0].month).toBe(11);
+  });
+
+  it("keeps the official jornada day in Mexico and in UTC", () => {
+    for (const zone of ["America/Mexico_City", "UTC"]) {
+      expect(historyCalendarDay("2026-11-11", zone)).toBe("2026-11-11");
+      expect(historyCalendarDay("2026-11-18", zone)).toBe("2026-11-18");
+      expect(historyCalendarDay("2026-12-02", zone)).toBe("2026-12-02");
+      expect(historyCalendarDay("2026-12-01", zone)).toBe("2026-12-01");
+    }
+
+    // J2 se creó otro día y la copia guardada era 10 nov a medianoche UTC.
+    expect(
+      historyCalendarDay("2026-11-10T00:00:00+00:00", "America/Mexico_City")
+    ).toBe("2026-11-09");
+    // Reprogramada: el día civil nuevo no se recorre.
+    expect(historyCalendarDay("2026-11-12", "UTC")).toBe("2026-11-12");
+
+    const grouped = groupPlayerHistory([
+      event({ id: "j2", fecha: "2026-11-11", nombre: "Jornada 2" }),
+      event({ id: "j3", fecha: "2026-11-18", nombre: "Jornada 3" }),
+      event({ id: "j5", fecha: "2026-12-02", nombre: "Jornada 5" }),
+      event({ id: "reta", fecha: "2026-12-01", tipoEvento: "reta" }),
+    ]);
+    expect(grouped.monthsByYear.get(2026)?.map((month) => month.key)).toEqual([
+      "2026-12",
+      "2026-11",
+    ]);
+    expect(
+      grouped.monthsByYear
+        .get(2026)
+        ?.find((month) => month.key === "2026-12")
+        ?.events.map((item) => item.id)
+    ).toEqual(["j5", "reta"]);
   });
 
   it("places an ISO timestamp in the Mexico sports timezone", () => {
