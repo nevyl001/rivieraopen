@@ -219,7 +219,7 @@
       "predictionAligned": "Estimación con parejas de nivel similar · {{count}} cruces directos. Empates cuentan en la muestra H2H.",
       "timesFacedOne": "1 enfrentamiento",
       "timesFacedMany": "{{count}} enfrentamientos",
-      "detailCoverage": "{{total}} enfrentamientos · {{withScore}} con marcador disponible",
+      "detailCoverage": "{{total}} enfrentamientos · {{withScore}} con detalle disponible",
       "dateUnconfirmed": "Fecha por confirmar"
     }
   },
