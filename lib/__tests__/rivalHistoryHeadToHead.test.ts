@@ -20,7 +20,10 @@ describe("walkover and pending outcomes", () => {
 
     expect(
       decidePrediction({
-        ...withWalkoverCountedWrong,
+        wins: 3,
+        losses: 2,
+        draws: 0,
+        timesFaced: 5,
         ratingA: 3.2,
         ratingB: 3.1,
       }).forming

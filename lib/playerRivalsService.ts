@@ -19,8 +19,13 @@ import {
   type RivalIdentityRow,
 } from "@/lib/playerRivalConsolidation";
 import {
+  collectSourceRivalMatches,
+  fetchPlayerIdentityBundle,
+} from "@/lib/rivalSourceMatchService";
+import {
   PlayerHistoryEvent,
   PlayerRival,
+  RivalMatch,
 } from "@/lib/types/playerHistory";
 
 export interface GetPlayerRivalsOptions {
@@ -623,6 +628,19 @@ async function getSimilarRankRivals(
   });
 }
 
+function mergeH2HMaps(
+  primary: Map<string, H2HRecord>,
+  secondary: Map<string, H2HRecord>
+): Map<string, H2HRecord> {
+  // primary = origen (liga/reta/duelo). secondary aporta rivales solo
+  // presentes en historial con IDs (sin duplicar los del origen).
+  const out = new Map(primary);
+  for (const [id, record] of secondary) {
+    if (!out.has(id)) out.set(id, { ...record });
+  }
+  return out;
+}
+
 export async function getPlayerRivals(
   jugadorId: string,
   legacyPlayerId: string | null | undefined,
@@ -636,14 +654,20 @@ export async function getPlayerRivals(
   const supabase = getSupabaseClient();
   if (!supabase) return [];
 
+  const identityBundle = await fetchPlayerIdentityBundle(jugadorId);
+  const source = await collectSourceRivalMatches(identityBundle);
+
   const dueloEventsByRival = new Map<string, Set<string>>();
-  const h2hMap = await computeHeadToHead(
+  const historyH2H = await computeHeadToHead(
     jugadorId,
     legacyPlayerId,
     organizadorId,
     historyEvents,
     dueloEventsByRival
   );
+
+  // Origen (liga/reta/duelo) manda; historial con IDs aporta lo que falte.
+  const h2hMap = mergeH2HMaps(source.h2h, historyH2H);
 
   const facedIds = [...h2hMap.keys()];
   if (!facedIds.length) return [];
@@ -710,8 +734,19 @@ export async function getPlayerRivals(
     const timesFaced = bucket.wins + bucket.losses + bucket.draws;
     const rivalRating = row ? parseJugadorRating(row as JugadorRow) : null;
 
-    // Totales en servidor; el detalle Cara a cara se arma bajo demanda
-    // desde el historial del jugador consultado (no se serializa aquí).
+    const sourceMatches: RivalMatch[] = [];
+    const seenMatchIds = new Set<string>();
+    for (const pid of linkedIds) {
+      const fromSource = source.matchesByRival.get(pid) ?? [];
+      for (const match of fromSource) {
+        if (seenMatchIds.has(match.id)) continue;
+        seenMatchIds.add(match.id);
+        sourceMatches.push(match);
+      }
+    }
+    sourceMatches.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+
+    // Totales en servidor; detalle = origen + historial bajo demanda.
     const rival: PlayerRival = {
       id: canonicalId,
       nombre,
@@ -722,13 +757,15 @@ export async function getPlayerRivals(
       losses: bucket.losses,
       draws: bucket.draws,
       hasFaced: true,
-      lastMatchDate: bucket.lastMatchDate,
+      lastMatchDate: bucket.lastMatchDate?.slice(0, 10) ?? null,
       timesFaced,
       rivieraId: bucket.publicRivieraId,
       rating: rivalRating,
       linkedProfileIds: [...linkedIds],
       linkedLegacyIds: [...linkedLegacyIds],
       dueloEventIds: dueloEventIds.size ? [...dueloEventIds] : undefined,
+      sourceMatches,
+      matchesWithDetail: sourceMatches.length,
     };
 
     rival.prediction = attachRivalPrediction(rival, options?.playerRating);

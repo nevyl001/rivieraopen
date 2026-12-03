@@ -26,8 +26,10 @@ export function decidePrediction(params: {
 }): RivalPrediction {
   const { wins, losses, draws, timesFaced, ratingA, ratingB } = params;
 
+  // Tres cruces no bastan para publicar %: hace falta muestra H2H más amplia
+  // y ratings; si no, solo frase/balance (nunca 50 % inventado).
   if (
-    timesFaced < 3 ||
+    timesFaced < 5 ||
     ratingA == null ||
     ratingB == null ||
     !Number.isFinite(ratingA) ||

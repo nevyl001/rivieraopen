@@ -250,7 +250,8 @@ function MatchList({
                 </p>
                 <p className="truncate text-[11px] text-[#666]">
                   {[
-                    match.date ?? t("profile.history.undated"),
+                    match.date?.slice(0, 10) ||
+                      t("profile.rivals.dateUnconfirmed"),
                     match.clubName,
                     match.round,
                     match.eventType,

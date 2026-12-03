@@ -216,7 +216,11 @@
       "predictionEven": "Even matchup (~{{percent}}%)",
       "predictionOutperform": "Estimate assuming similar-level partners · head-to-head is ahead of the rating.",
       "predictionUnderperform": "Estimate assuming similar-level partners · head-to-head is behind the rating.",
-      "predictionAligned": "Estimate assuming similar-level partners · {{count}} direct meetings."
+      "predictionAligned": "Estimate assuming similar-level partners · {{count}} direct meetings. Draws count in the H2H sample.",
+      "timesFacedOne": "1 meeting",
+      "timesFacedMany": "{{count}} meetings",
+      "detailCoverage": "{{total}} meetings · {{withScore}} with available scoreline",
+      "dateUnconfirmed": "Date to be confirmed"
     }
   },
   "passport": {

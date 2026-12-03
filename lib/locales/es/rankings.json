@@ -216,7 +216,11 @@
       "predictionEven": "Cruce parejo (~{{percent}}%)",
       "predictionOutperform": "Estimación con parejas de nivel similar · el cara a cara va por encima del rating.",
       "predictionUnderperform": "Estimación con parejas de nivel similar · el cara a cara va por debajo del rating.",
-      "predictionAligned": "Estimación con parejas de nivel similar · {{count}} cruces directos."
+      "predictionAligned": "Estimación con parejas de nivel similar · {{count}} cruces directos. Empates cuentan en la muestra H2H.",
+      "timesFacedOne": "1 enfrentamiento",
+      "timesFacedMany": "{{count}} enfrentamientos",
+      "detailCoverage": "{{total}} enfrentamientos · {{withScore}} con marcador disponible",
+      "dateUnconfirmed": "Fecha por confirmar"
     }
   },
   "passport": {

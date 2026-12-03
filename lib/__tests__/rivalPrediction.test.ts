@@ -47,12 +47,25 @@ describe("decidePrediction", () => {
     expect(result.winProbabilityPercent).toBeUndefined();
   });
 
-  it("returns percent when evidence and ratings are sufficient", () => {
+  it("stays forming with only 3–4 meetings even if ratings exist", () => {
     const result = decidePrediction({
       wins: 2,
       losses: 2,
       draws: 0,
       timesFaced: 4,
+      ratingA: 3.4,
+      ratingB: 3.0,
+    });
+    expect(result.forming).toBe(true);
+    expect(result.winProbabilityPercent).toBeUndefined();
+  });
+
+  it("returns percent when H2H sample and ratings are sufficient", () => {
+    const result = decidePrediction({
+      wins: 3,
+      losses: 2,
+      draws: 0,
+      timesFaced: 5,
       ratingA: 3.4,
       ratingB: 3.0,
     });

@@ -6,8 +6,10 @@ import { Search } from "lucide-react";
 import {
   PlayerHistoryEvent,
   PlayerRival,
+  RivalMatch,
 } from "@/lib/types/playerHistory";
 import { collectRivalMatches } from "@/lib/playerRivalConsolidation";
+import { narrativeFromRival } from "@/lib/rivalNarrative";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import { PlayerRivalHeadToHeadModal } from "@/components/players/PlayerRivalHeadToHeadModal";
 
@@ -40,6 +42,25 @@ function rivalMatchesSearch(rival: PlayerRival, query: string): boolean {
   return name.includes(query) || rivId.includes(query);
 }
 
+function mergeMatchLists(
+  source: RivalMatch[] | undefined,
+  history: RivalMatch[]
+): RivalMatch[] {
+  const out: RivalMatch[] = [];
+  const seen = new Set<string>();
+  for (const match of [...(source ?? []), ...history]) {
+    const key = match.id;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      ...match,
+      date: match.date?.slice(0, 10) ?? null,
+    });
+  }
+  out.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  return out;
+}
+
 export function PlayerRivalsSection({
   rivals,
   hideTitle = false,
@@ -54,7 +75,7 @@ export function PlayerRivalsSection({
   function openRival(rival: PlayerRival) {
     const linkedIds = new Set(rival.linkedProfileIds ?? [rival.id]);
     const linkedLegacyIds = new Set(rival.linkedLegacyIds ?? []);
-    const matches = collectRivalMatches({
+    const historyMatches = collectRivalMatches({
       linkedJugadorIds: linkedIds,
       linkedLegacyIds,
       historyEvents,
@@ -62,6 +83,7 @@ export function PlayerRivalsSection({
         ? new Set(rival.dueloEventIds)
         : undefined,
     });
+    const matches = mergeMatchLists(rival.sourceMatches, historyMatches);
     setActiveRival({ ...rival, matches });
   }
 
@@ -75,7 +97,7 @@ export function PlayerRivalsSection({
   if (!rivals.length) return null;
 
   return (
-    <div className="max-w-full overflow-x-hidden">
+    <div className="w-full max-w-full overflow-x-hidden">
       {!hideTitle && (
         <>
           <h2 className="mb-1 text-[10px] uppercase tracking-[0.18em] text-[#555]">
@@ -87,7 +109,7 @@ export function PlayerRivalsSection({
         </>
       )}
 
-      <div className="relative mb-3 max-w-full">
+      <div className="relative mb-3 w-full max-w-full">
         <Search
           size={16}
           className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#555]"
@@ -106,8 +128,10 @@ export function PlayerRivalsSection({
       {filtered.length === 0 ? (
         <p className="text-xs text-[#555]">{t("profile.rivals.searchEmpty")}</p>
       ) : (
-        <div className="space-y-1.5 lg:mx-auto lg:max-w-xl lg:space-y-2">
+        <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-3">
           {filtered.map((rival) => {
+            const faced =
+              rival.timesFaced ?? rival.wins + rival.losses + rival.draws;
             const h2hScore =
               rival.draws > 0
                 ? t("profile.rivals.h2hScoreWithDraws", {
@@ -119,47 +143,68 @@ export function PlayerRivalsSection({
                     wins: String(rival.wins),
                     losses: String(rival.losses),
                   });
+            const narrative = narrativeFromRival(rival, playerName);
+            const detailCount = rival.matchesWithDetail ?? rival.sourceMatches?.length;
+            const detailNote =
+              detailCount != null &&
+              faced > 0 &&
+              detailCount < faced
+                ? t("profile.rivals.detailCoverage", {
+                    total: String(faced),
+                    withScore: String(detailCount),
+                  })
+                : null;
 
             return (
               <button
                 key={`${rival.id}-${rival.rivieraId ?? ""}`}
                 type="button"
                 onClick={() => openRival(rival)}
-                className="flex w-full max-w-full items-center gap-2.5 rounded-lg border border-[#1f1f1f] bg-[#111] px-2.5 py-2.5 text-left transition-colors hover:border-[#333] hover:bg-[#151515] lg:gap-3 lg:rounded-[10px] lg:px-4 lg:py-3.5"
+                className="flex w-full max-w-full flex-col gap-2 rounded-lg border border-[#1f1f1f] bg-[#111] px-3 py-3 text-left transition-colors hover:border-[#333] hover:bg-[#151515]"
               >
-                <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full ring-1 ring-[#2a2a2a] lg:h-11 lg:w-11">
-                  <Image
-                    src={rival.foto}
-                    alt={rival.nombre}
-                    fill
-                    unoptimized
-                    className="object-cover"
-                    sizes="44px"
-                  />
+                <div className="flex items-start gap-2.5">
+                  <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full ring-1 ring-[#2a2a2a]">
+                    <Image
+                      src={rival.foto}
+                      alt={rival.nombre}
+                      fill
+                      unoptimized
+                      className="object-cover"
+                      sizes="40px"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="truncate text-sm font-medium text-white">
+                        {rival.nombre}
+                      </p>
+                      <span
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${h2hPillClass(rival)}`}
+                      >
+                        {h2hScore}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-[11px] text-[#666]">
+                      {rival.rivieraId ? (
+                        <span className="text-[#888]">{rival.rivieraId}</span>
+                      ) : null}
+                      {rival.rivieraId && faced > 0 ? " · " : ""}
+                      {faced > 0
+                        ? faced === 1
+                          ? t("profile.rivals.timesFacedOne")
+                          : t("profile.rivals.timesFacedMany", {
+                              count: String(faced),
+                            })
+                        : null}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-white lg:text-base">
-                    {rival.nombre}
-                  </p>
-                  <p className="truncate text-[11px] text-[#666] lg:text-xs">
-                    {rival.rivieraId ? (
-                      <span className="text-[#888]">{rival.rivieraId}</span>
-                    ) : null}
-                    {rival.rivieraId && rival.timesFaced != null ? " · " : ""}
-                    {rival.timesFaced != null && rival.timesFaced > 0
-                      ? t("passport.timesFaced", {
-                          count: String(rival.timesFaced),
-                        })
-                      : null}
-                  </p>
-                </div>
-
-                <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums lg:px-2.5 lg:py-1 lg:text-xs ${h2hPillClass(rival)}`}
-                >
-                  {h2hScore}
-                </span>
+                <p className="text-[11px] leading-snug text-[#999]">{narrative}</p>
+                {detailNote ? (
+                  <p className="text-[10px] text-[#555]">{detailNote}</p>
+                ) : null}
               </button>
             );
           })}

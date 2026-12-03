@@ -85,4 +85,8 @@ export interface PlayerRival {
   linkedLegacyIds?: string[];
   /** Eventos duelo_2v2 donde hubo cruce (detalle bajo demanda). */
   dueloEventIds?: string[];
+  /** Partidos recuperados desde tablas de origen (liga/reta/duelo). */
+  sourceMatches?: RivalMatch[];
+  /** Cruces con fila de detalle consultable. */
+  matchesWithDetail?: number;
 }
