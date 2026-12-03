@@ -142,7 +142,9 @@ export function PlayerRivalHeadToHeadModal({
 
           {rival.lastMatchDate && (
             <p className="mb-4 text-center text-[11px] text-[#666]">
-              {t("profile.rivals.lastMatch", { date: rival.lastMatchDate })}
+              {t("profile.rivals.lastMatch", {
+                date: rival.lastMatchDate.slice(0, 10),
+              })}
             </p>
           )}
 
