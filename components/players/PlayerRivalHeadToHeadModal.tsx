@@ -173,25 +173,51 @@ export function PlayerRivalHeadToHeadModal({
             </p>
           </div>
 
-          {prediction && (
+          {prediction && !prediction.forming && (
             <div className="mb-4 rounded-lg border border-[#252525] bg-[#141414] p-3">
               <p className="text-[10px] uppercase tracking-[0.14em] text-[#555]">
-                {prediction.forming
-                  ? t(prediction.headlineKey ?? "profile.rivals.predictionFormingTitle")
-                  : t(
-                      prediction.headlineKey ?? "profile.rivals.predictionEven",
-                      {
-                        percent: String(prediction.winProbabilityPercent ?? ""),
-                        name: playerName,
-                        rivalName: rival.nombre,
-                      }
-                    )}
+                {t("profile.rivals.predictionTitle")}
               </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#999]">
+              <div className="mt-3 flex items-end justify-between gap-4">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-[#666]">
+                    {t("profile.rivals.predictionWinLabel")}
+                  </p>
+                  <p className="mt-0.5 text-xl font-semibold tabular-nums text-[#a3e635]">
+                    {prediction.winProbabilityPercent}%
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-[#666]">
+                    {t("profile.rivals.predictionLossLabel")}
+                  </p>
+                  <p className="mt-0.5 text-xl font-semibold tabular-nums text-[#f87171]">
+                    {prediction.lossProbabilityPercent}%
+                  </p>
+                </div>
+              </div>
+              <p className="mt-2.5 text-[11px] leading-relaxed text-[#777]">
                 {t(prediction.explanationKey, {
-                  count: String(rival.timesFaced ?? 0),
+                  count: String(
+                    prediction.decisiveSample ??
+                      rival.wins + rival.losses
+                  ),
+                  draws: String(rival.draws),
                   name: playerName,
                   rivalName: rival.nombre,
+                  percent: String(prediction.winProbabilityPercent ?? ""),
+                })}
+              </p>
+            </div>
+          )}
+          {prediction?.forming && rival.draws > 0 && rival.wins + rival.losses === 0 && (
+            <div className="mb-4 rounded-lg border border-[#252525] bg-[#141414] p-3">
+              <p className="text-[10px] uppercase tracking-[0.14em] text-[#555]">
+                {t("profile.rivals.predictionTitle")}
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#999]">
+                {t("profile.rivals.predictionDrawsOnly", {
+                  count: String(rival.draws),
                 })}
               </p>
             </div>

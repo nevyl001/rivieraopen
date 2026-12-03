@@ -1,6 +1,7 @@
 import {
   decidePrediction,
   expectWinProbability,
+  h2hWinProbability,
 } from "@/lib/rivalPrediction";
 
 describe("expectWinProbability", () => {
@@ -20,21 +21,48 @@ describe("expectWinProbability", () => {
   });
 });
 
+describe("h2hWinProbability", () => {
+  it("returns null without decisive results", () => {
+    expect(h2hWinProbability(0, 0)).toBeNull();
+  });
+
+  it("applies light Laplace smoothing", () => {
+    expect(h2hWinProbability(5, 1)).toBeCloseTo(6 / 8, 5);
+    expect(h2hWinProbability(1, 0)).toBeCloseTo(2 / 3, 5);
+  });
+});
+
 describe("decidePrediction", () => {
-  it("stays in formation with fewer than 3 meetings", () => {
+  it("publishes H2H odds from the first decisive result", () => {
     const result = decidePrediction({
       wins: 1,
       losses: 0,
       draws: 0,
       timesFaced: 1,
-      ratingA: 3.2,
-      ratingB: 3.0,
+      ratingA: null,
+      ratingB: null,
+    });
+    expect(result.forming).toBe(false);
+    expect(result.winProbabilityPercent).toBe(67);
+    expect(result.lossProbabilityPercent).toBe(33);
+    expect(result.source).toBe("h2h");
+  });
+
+  it("does not invent 50% when only draws exist", () => {
+    const result = decidePrediction({
+      wins: 0,
+      losses: 0,
+      draws: 2,
+      timesFaced: 2,
+      ratingA: null,
+      ratingB: null,
     });
     expect(result.forming).toBe(true);
     expect(result.winProbabilityPercent).toBeUndefined();
+    expect(result.explanationKey).toBe("profile.rivals.predictionDrawsOnly");
   });
 
-  it("does not invent 50% when ratings missing", () => {
+  it("uses H2H when ratings are missing but decisive results exist", () => {
     const result = decidePrediction({
       wins: 3,
       losses: 1,
@@ -43,24 +71,12 @@ describe("decidePrediction", () => {
       ratingA: null,
       ratingB: 3.1,
     });
-    expect(result.forming).toBe(true);
-    expect(result.winProbabilityPercent).toBeUndefined();
+    expect(result.forming).toBe(false);
+    expect(result.source).toBe("h2h");
+    expect(result.winProbabilityPercent).toBeGreaterThan(50);
   });
 
-  it("stays forming with only 3–4 meetings even if ratings exist", () => {
-    const result = decidePrediction({
-      wins: 2,
-      losses: 2,
-      draws: 0,
-      timesFaced: 4,
-      ratingA: 3.4,
-      ratingB: 3.0,
-    });
-    expect(result.forming).toBe(true);
-    expect(result.winProbabilityPercent).toBeUndefined();
-  });
-
-  it("returns percent when H2H sample and ratings are sufficient", () => {
+  it("blends H2H and Elo when both are available", () => {
     const result = decidePrediction({
       wins: 3,
       losses: 2,
@@ -70,7 +86,24 @@ describe("decidePrediction", () => {
       ratingB: 3.0,
     });
     expect(result.forming).toBe(false);
+    expect(result.source).toBe("blended");
     expect(result.winProbabilityPercent).toBeGreaterThan(50);
-    expect(result.winProbabilityPercent).toBeLessThanOrEqual(100);
+    expect(
+      (result.winProbabilityPercent ?? 0) + (result.lossProbabilityPercent ?? 0)
+    ).toBe(100);
+  });
+
+  it("favors the dominant H2H side without empty forming copy", () => {
+    const result = decidePrediction({
+      wins: 5,
+      losses: 1,
+      draws: 2,
+      timesFaced: 8,
+      ratingA: null,
+      ratingB: null,
+    });
+    expect(result.forming).toBe(false);
+    expect(result.winProbabilityPercent).toBeGreaterThanOrEqual(70);
+    expect(result.lossProbabilityPercent).toBeLessThanOrEqual(30);
   });
 });
