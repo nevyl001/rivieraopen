@@ -14,8 +14,29 @@ export interface PlayerHistoryMatch {
   score: string;
   won: boolean;
   isDraw?: boolean;
+  isWalkover?: boolean;
   sortDate: string;
+  rivalLegacyIds?: string[];
+  partnerLegacyIds?: string[];
 }
+
+export interface RivalMatch {
+  id: string;
+  eventName: string;
+  eventType: string;
+  date: string | null;
+  round?: string;
+  score: string;
+  won: boolean;
+  isDraw?: boolean;
+  isWalkover?: boolean;
+  clubName?: string | null;
+  partnerLabel?: string | null;
+}
+
+import type { RivalPrediction as RivalPredictionModel } from "@/lib/rivalPrediction";
+
+export type RivalPrediction = RivalPredictionModel;
 
 export interface PlayerHistoryEvent {
   id: string;
@@ -53,4 +74,15 @@ export interface PlayerRival {
   hasFaced: boolean;
   lastMatchDate: string | null;
   timesFaced?: number;
+  rivieraId?: string | null;
+  matches?: RivalMatch[];
+  prediction?: RivalPrediction;
+  /** Rating público del rival (solo predicción). */
+  rating?: number | null;
+  /** Perfiles locales fusionados (misma official_player_key). */
+  linkedProfileIds?: string[];
+  /** Legacy IDs de esos perfiles (detalle bajo demanda). */
+  linkedLegacyIds?: string[];
+  /** Eventos duelo_2v2 donde hubo cruce (detalle bajo demanda). */
+  dueloEventIds?: string[];
 }

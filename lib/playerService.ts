@@ -445,7 +445,10 @@ export const getJugadorPublico = cache(async function getJugadorPublico(
       row.genero,
       points,
       organizadorId,
-      historyEvents
+      historyEvents,
+      {
+        playerRating: ratingBundle?.canonicalRating ?? baseProfile.rating,
+      }
     );
 
     const historyStats = computeStatsFromHistoryEvents(historyEvents);

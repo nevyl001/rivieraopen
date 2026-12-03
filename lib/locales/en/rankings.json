@@ -187,6 +187,7 @@
     },
     "rivals": {
       "title": "Circuit rivals",
+      "rivalidadesTitle": "Rivalries",
       "subtitle": "W = wins · L = losses · D = draws against the rival",
       "tabAll": "All",
       "tabFaced": "Faced",
@@ -195,7 +196,27 @@
       "nextTournament": "Will they meet in the next tournament?",
       "h2hLabel": "Head-to-head",
       "h2hScore": "{{wins}}W · {{losses}}L",
-      "h2hScoreWithDraws": "{{wins}}W · {{losses}}L · {{draws}}D"
+      "h2hScoreWithDraws": "{{wins}}W · {{losses}}L · {{draws}}D",
+      "searchPlaceholder": "Search by name or Riviera ID",
+      "searchEmpty": "No rivals match your search.",
+      "h2hSeriesSummary": "{{count}} meetings · {{wins}}W · {{losses}}L · {{draws}}D",
+      "seriesLead": "{{name}} leads the series {{wins}}–{{losses}}",
+      "seriesTied": "Series tied {{wins}}–{{losses}}",
+      "seriesAllDraws": "{{count}} meetings, all draws",
+      "seriesFirstWin": "Won their first meeting",
+      "seriesFirstLoss": "Lost their first meeting",
+      "lastMatch": "Last meeting: {{date}}",
+      "matchListTitle": "Full history",
+      "walkoverLabel": "Walkover",
+      "viewRivalProfile": "View rival profile",
+      "predictionFormingTitle": "Rivalry forming",
+      "predictionForming": "There is not enough evidence yet to estimate the next meeting. The real record is shown above.",
+      "predictionFavored": "Slight edge for {{name}} (~{{percent}}%)",
+      "predictionUnderdog": "Slight edge for {{rivalName}} · {{name}} ~{{percent}}%",
+      "predictionEven": "Even matchup (~{{percent}}%)",
+      "predictionOutperform": "Estimate assuming similar-level partners · head-to-head is ahead of the rating.",
+      "predictionUnderperform": "Estimate assuming similar-level partners · head-to-head is behind the rating.",
+      "predictionAligned": "Estimate assuming similar-level partners · {{count}} direct meetings."
     }
   },
   "passport": {

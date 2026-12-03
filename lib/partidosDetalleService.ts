@@ -61,6 +61,12 @@ export function extractPartidosDetalle(
               Number(row.games_contra ?? 0)
             ),
       fecha: typeof row.fecha === "string" ? row.fecha : undefined,
+      rival_legacy_ids: Array.isArray(row.rival_legacy_ids)
+        ? row.rival_legacy_ids.filter((id): id is string => typeof id === "string")
+        : undefined,
+      partner_legacy_ids: Array.isArray(row.partner_legacy_ids)
+        ? row.partner_legacy_ids.filter((id): id is string => typeof id === "string")
+        : undefined,
     }))
     .filter((row) => row.ronda > 0 || Boolean(row.fase));
 }
@@ -133,6 +139,12 @@ export function partidosDetalleToPlayerHistory(
     won: row.resultado === "win",
     isDraw: row.resultado === "draw",
     sortDate: row.fecha ?? eventDate ?? "",
+    rivalLegacyIds: row.rival_legacy_ids?.length
+      ? [...row.rival_legacy_ids]
+      : undefined,
+    partnerLegacyIds: row.partner_legacy_ids?.length
+      ? [...row.partner_legacy_ids]
+      : undefined,
   }));
 }
 

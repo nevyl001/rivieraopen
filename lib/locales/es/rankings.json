@@ -187,6 +187,7 @@
     },
     "rivals": {
       "title": "Rivales del circuito",
+      "rivalidadesTitle": "Rivalidades",
       "subtitle": "G = ganados · P = perdidos · E = empates contra el rival",
       "tabAll": "Todos",
       "tabFaced": "Enfrentados",
@@ -195,7 +196,27 @@
       "nextTournament": "¿Se verán en el próximo torneo?",
       "h2hLabel": "Cara a cara",
       "h2hScore": "{{wins}}G · {{losses}}P",
-      "h2hScoreWithDraws": "{{wins}}G · {{losses}}P · {{draws}}E"
+      "h2hScoreWithDraws": "{{wins}}G · {{losses}}P · {{draws}}E",
+      "searchPlaceholder": "Buscar por nombre o Riviera ID",
+      "searchEmpty": "Ningún rival coincide con la búsqueda.",
+      "h2hSeriesSummary": "{{count}} cruces · {{wins}}G · {{losses}}P · {{draws}}E",
+      "seriesLead": "{{name}} lidera la serie {{wins}}–{{losses}}",
+      "seriesTied": "Serie empatada {{wins}}–{{losses}}",
+      "seriesAllDraws": "{{count}} cruces, todos empates",
+      "seriesFirstWin": "Ganó su primer cruce",
+      "seriesFirstLoss": "Perdió su primer cruce",
+      "lastMatch": "Último encuentro: {{date}}",
+      "matchListTitle": "Historial completo",
+      "walkoverLabel": "Walkover",
+      "viewRivalProfile": "Ver perfil del rival",
+      "predictionFormingTitle": "Rivalidad en formación",
+      "predictionForming": "Con el historial actual aún no hay evidencia suficiente para estimar el próximo cruce. El balance real se muestra arriba.",
+      "predictionFavored": "Ligera ventaja para {{name}} (~{{percent}}%)",
+      "predictionUnderdog": "Ligera ventaja para {{rivalName}} · {{name}} ~{{percent}}%",
+      "predictionEven": "Cruce parejo (~{{percent}}%)",
+      "predictionOutperform": "Estimación con parejas de nivel similar · el cara a cara va por encima del rating.",
+      "predictionUnderperform": "Estimación con parejas de nivel similar · el cara a cara va por debajo del rating.",
+      "predictionAligned": "Estimación con parejas de nivel similar · {{count}} cruces directos."
     }
   },
   "passport": {

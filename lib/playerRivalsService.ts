@@ -11,9 +11,21 @@ import {
   type SitioOficialJugadorRow,
 } from "@/lib/officialRankingVisibility";
 import {
+  attachRivalPrediction,
+  collectRivalMatches,
+  consolidateHeadToHeadByOfficialKey,
+  sortConsolidatedRivals,
+  type H2HRecord,
+  type RivalIdentityRow,
+} from "@/lib/playerRivalConsolidation";
+import {
   PlayerHistoryEvent,
   PlayerRival,
 } from "@/lib/types/playerHistory";
+
+export interface GetPlayerRivalsOptions {
+  playerRating?: number | null;
+}
 
 const DEFAULT_PHOTO = "/img/players/players-1.png";
 
@@ -31,15 +43,6 @@ interface JugadorRow {
   genero: string | null;
   puntos_totales?: number;
   jugador_stats?: { puntos_totales: number | null } | { puntos_totales: number | null }[] | null;
-}
-
-interface H2HRecord {
-  rivalJugadorId: string;
-  wins: number;
-  losses: number;
-  draws: number;
-  lastMatchDate: string | null;
-  displayName?: string;
 }
 
 function unwrapPareja(
@@ -135,10 +138,68 @@ async function buildLegacyToJugadorMap(): Promise<Map<string, string>> {
   return map;
 }
 
+function isWalkoverMatch(partido: {
+  score?: string;
+  opponentLabel?: string;
+  isWalkover?: boolean;
+}): boolean {
+  if (partido.isWalkover === true) return true;
+  const score = (partido.score ?? "").toLowerCase();
+  const label = (partido.opponentLabel ?? "").toLowerCase();
+  return (
+    /\bwo\b/.test(score) ||
+    /\bwalk\s*-?over\b/.test(score) ||
+    /\bwo\b/.test(label) ||
+    /\bwalk\s*-?over\b/.test(label)
+  );
+}
+
+/**
+ * Cruce real desde partidos_detalle (liga, reta, americano, etc.).
+ * Deduplica por id de partido; no cuenta compañeros ni walkovers en el balance.
+ */
+function applyHistoryDetalleToHeadToHead(
+  h2h: Map<string, H2HRecord>,
+  historyEvents: PlayerHistoryEvent[],
+  jugadorId: string,
+  legacyToJugador: Map<string, string>,
+  seenPartidoKeys: Set<string>
+): void {
+  for (const event of historyEvents) {
+    if (event.tipoEvento === "duelo_2v2") continue;
+
+    for (const partido of event.partidos ?? []) {
+      const rivalIds = partido.rivalLegacyIds;
+      if (!rivalIds?.length) continue;
+      if (isWalkoverMatch(partido)) continue;
+
+      const partidoKey = `${event.eventoId}:${partido.id}`;
+      if (seenPartidoKeys.has(partidoKey)) continue;
+      seenPartidoKeys.add(partidoKey);
+
+      const outcome: "win" | "loss" | "draw" = partido.isDraw
+        ? "draw"
+        : partido.won
+          ? "win"
+          : "loss";
+      const matchDate =
+        partido.sortDate?.slice(0, 10) ?? event.fecha?.slice(0, 10) ?? null;
+
+      for (const rawId of rivalIds) {
+        if (!rawId || rawId === jugadorId) continue;
+        const rivalJugadorId = legacyToJugador.get(rawId) ?? rawId;
+        if (rivalJugadorId === jugadorId) continue;
+        updateH2H(h2h, rivalJugadorId, outcome, matchDate);
+      }
+    }
+  }
+}
+
 async function applyDueloEventsToHeadToHead(
   h2h: Map<string, H2HRecord>,
   historyEvents: PlayerHistoryEvent[],
-  jugadorId: string
+  jugadorId: string,
+  dueloEventsByRival?: Map<string, Set<string>>
 ): Promise<void> {
   const dueloEvents = historyEvents.filter(
     (event) => event.tipoEvento === "duelo_2v2"
@@ -161,6 +222,11 @@ async function applyDueloEventsToHeadToHead(
     for (const opponent of opponents) {
       if (opponent.id === jugadorId) continue;
       updateH2H(h2h, opponent.id, outcome, event.fecha, opponent.nombre);
+      if (dueloEventsByRival) {
+        const bucket = dueloEventsByRival.get(opponent.id) ?? new Set<string>();
+        bucket.add(event.eventoId);
+        dueloEventsByRival.set(opponent.id, bucket);
+      }
     }
   }
 }
@@ -177,7 +243,7 @@ async function fetchRivieraJugadorProfiles(
   const { data, error } = await supabase
     .from("riviera_jugadores")
     .select(
-      "id, nombre, foto_url, genero, categoria, legacy_player_id, jugador_stats ( puntos_totales )"
+      "id, nombre, foto_url, genero, categoria, legacy_player_id, rating, jugador_stats ( puntos_totales )"
     )
     .in("id", jugadorIds);
 
@@ -193,20 +259,64 @@ async function fetchRivieraJugadorProfiles(
   return map;
 }
 
+async function fetchPublicRivalIdentityMap(
+  jugadorIds: string[]
+): Promise<Map<string, RivalIdentityRow>> {
+  const map = new Map<string, RivalIdentityRow>();
+  if (!jugadorIds.length) return map;
+
+  const supabase = getSupabaseClient();
+  if (!supabase) return map;
+
+  const { data, error } = await supabase.rpc("list_public_rival_identity_map", {
+    p_jugador_ids: jugadorIds,
+  });
+
+  if (error) {
+    console.error("list_public_rival_identity_map:", error.message);
+    return map;
+  }
+
+  for (const row of data ?? []) {
+    const raw = row as Record<string, unknown>;
+    const jugadorId = String(raw.jugador_id);
+    map.set(jugadorId, {
+      jugador_id: jugadorId,
+      official_player_key: String(raw.official_player_key),
+      public_riviera_id: raw.public_riviera_id
+        ? String(raw.public_riviera_id)
+        : null,
+      canonical_jugador_id: String(raw.canonical_jugador_id),
+      is_public_visible: Boolean(raw.is_public_visible),
+    });
+  }
+
+  return map;
+}
+
+function parseJugadorRating(row: JugadorRow): number | null {
+  const raw = (row as JugadorRow & { rating?: unknown }).rating;
+  if (raw == null || !Number.isFinite(Number(raw))) return null;
+  return Number(raw);
+}
+
 async function computeHeadToHead(
   jugadorId: string,
   legacyPlayerId: string | null | undefined,
   organizadorId: string,
-  historyEvents: PlayerHistoryEvent[]
+  historyEvents: PlayerHistoryEvent[],
+  dueloEventsByRival?: Map<string, Set<string>>
 ): Promise<Map<string, H2HRecord>> {
   const h2h = new Map<string, H2HRecord>();
   const supabase = getSupabaseClient();
   if (!supabase) return h2h;
 
+  const legacyToJugador = await buildLegacyToJugadorMap();
+  const seenPartidoKeys = new Set<string>();
+
   // Nunca resolver rivales por nombre: homónimos (p. ej. varios "Hector")
   // enlazan al perfil equivocado. Solo IDs (legacy_player_id / jugador UUID).
   if (legacyPlayerId?.trim()) {
-    const legacyToJugador = await buildLegacyToJugadorMap();
 
     const rivalIdsFromPareja = (
       pareja: ParejaEmbed | null,
@@ -388,7 +498,19 @@ async function computeHeadToHead(
   }
 
   if (historyEvents.length) {
-    await applyDueloEventsToHeadToHead(h2h, historyEvents, jugadorId);
+    applyHistoryDetalleToHeadToHead(
+      h2h,
+      historyEvents,
+      jugadorId,
+      legacyToJugador,
+      seenPartidoKeys
+    );
+    await applyDueloEventsToHeadToHead(
+      h2h,
+      historyEvents,
+      jugadorId,
+      dueloEventsByRival
+    );
   }
 
   return h2h;
@@ -508,77 +630,110 @@ export async function getPlayerRivals(
   genero: string | null,
   playerPoints: number,
   organizadorId: string,
-  historyEvents: PlayerHistoryEvent[] = []
+  historyEvents: PlayerHistoryEvent[] = [],
+  options?: GetPlayerRivalsOptions
 ): Promise<PlayerRival[]> {
   const supabase = getSupabaseClient();
   if (!supabase) return [];
 
+  const dueloEventsByRival = new Map<string, Set<string>>();
   const h2hMap = await computeHeadToHead(
     jugadorId,
     legacyPlayerId,
     organizadorId,
-    historyEvents
+    historyEvents,
+    dueloEventsByRival
   );
 
-  const rankMap = await getCategoryRankMap(categoria, genero);
   const facedIds = [...h2hMap.keys()];
-  const facedRivals: PlayerRival[] = [];
+  if (!facedIds.length) return [];
 
-  if (facedIds.length) {
-    const [{ data: officialRows }, directProfiles] = await Promise.all([
-      supabase
-        .from(OFFICIAL_RANKING_VIEW)
-        .select("id, nombre, foto_url, genero, categoria, puntos_totales")
-        .in("id", facedIds),
-      fetchRivieraJugadorProfiles(facedIds),
-    ]);
+  const identityMap = await fetchPublicRivalIdentityMap(facedIds);
+  const consolidated = consolidateHeadToHeadByOfficialKey(h2hMap, identityMap);
+  const canonicalIds = [
+    ...new Set([...consolidated.values()].map((b) => b.canonicalJugadorId)),
+  ];
 
-    const profileById = new Map<string, JugadorRow | SitioOficialJugadorRow>();
-    for (const row of (officialRows ?? []) as SitioOficialJugadorRow[]) {
-      profileById.set(row.id, row);
-    }
-    for (const [id, row] of directProfiles) {
-      if (!profileById.has(id)) profileById.set(id, row);
-    }
+  const rankMap = await getCategoryRankMap(categoria, genero);
 
-    const rivalRows = facedIds
-      .map((id) => profileById.get(id))
-      .filter((row): row is JugadorRow | SitioOficialJugadorRow => Boolean(row));
-    const rivalRankLookup = await buildRivalRankLookup(
-      rivalRows as JugadorRow[]
-    );
+  const [{ data: officialRows }, directProfiles] = await Promise.all([
+    supabase
+      .from(OFFICIAL_RANKING_VIEW)
+      .select("id, nombre, foto_url, genero, categoria, puntos_totales")
+      .in("id", canonicalIds),
+    fetchRivieraJugadorProfiles([
+      ...new Set([...facedIds, ...canonicalIds])],
+    ),
+  ]);
 
-    for (const rivalId of facedIds) {
-      const record = h2hMap.get(rivalId);
-      if (!record) continue;
-
-      const row = profileById.get(rivalId);
-      const rankInfo = rivalRankLookup.get(rivalId) ?? rankMap.get(rivalId);
-
-      facedRivals.push({
-        id: rivalId,
-        nombre:
-          row?.nombre?.trim() ||
-          record.displayName?.trim() ||
-          "Jugador",
-        foto: row?.foto_url?.trim() || DEFAULT_PHOTO,
-        points: rankInfo?.points ?? (row ? extractPoints(row) : 0),
-        rank: rankInfo?.rank ?? 0,
-        wins: record.wins,
-        losses: record.losses,
-        draws: record.draws,
-        hasFaced: true,
-        lastMatchDate: record.lastMatchDate,
-        timesFaced: record.wins + record.losses + record.draws,
-      });
-    }
-
-    facedRivals.sort((a, b) => {
-      const dateA = a.lastMatchDate ?? "";
-      const dateB = b.lastMatchDate ?? "";
-      return dateB.localeCompare(dateA);
-    });
+  const profileById = new Map<string, JugadorRow | SitioOficialJugadorRow>();
+  for (const row of (officialRows ?? []) as SitioOficialJugadorRow[]) {
+    profileById.set(row.id, row);
+  }
+  for (const [id, row] of directProfiles) {
+    if (!profileById.has(id)) profileById.set(id, row);
   }
 
-  return facedRivals;
+  const rivalRows = canonicalIds
+    .map((id) => profileById.get(id))
+    .filter((row): row is JugadorRow | SitioOficialJugadorRow => Boolean(row));
+  const rivalRankLookup = await buildRivalRankLookup(rivalRows as JugadorRow[]);
+
+  const facedRivals: PlayerRival[] = [];
+
+  for (const bucket of consolidated.values()) {
+    const canonicalId = bucket.canonicalJugadorId;
+    const row = profileById.get(canonicalId);
+    const rankInfo = rivalRankLookup.get(canonicalId) ?? rankMap.get(canonicalId);
+
+    const linkedIds = bucket.linkedJugadorIds;
+    const linkedLegacyIds = new Set<string>();
+    for (const pid of linkedIds) {
+      const profile = directProfiles.get(pid) ?? profileById.get(pid);
+      const legacy = (profile as JugadorRow | undefined)?.legacy_player_id;
+      if (legacy?.trim()) linkedLegacyIds.add(legacy.trim());
+    }
+
+    const dueloEventIds = new Set<string>();
+    for (const pid of linkedIds) {
+      const fromDuelo = dueloEventsByRival.get(pid);
+      if (fromDuelo) {
+        for (const eid of fromDuelo) dueloEventIds.add(eid);
+      }
+    }
+
+    const nombre =
+      row?.nombre?.trim() ||
+      bucket.displayName?.trim() ||
+      "Jugador";
+
+    const timesFaced = bucket.wins + bucket.losses + bucket.draws;
+    const rivalRating = row ? parseJugadorRating(row as JugadorRow) : null;
+
+    // Totales en servidor; el detalle Cara a cara se arma bajo demanda
+    // desde el historial del jugador consultado (no se serializa aquí).
+    const rival: PlayerRival = {
+      id: canonicalId,
+      nombre,
+      foto: row?.foto_url?.trim() || DEFAULT_PHOTO,
+      points: rankInfo?.points ?? (row ? extractPoints(row) : playerPoints),
+      rank: rankInfo?.rank ?? 0,
+      wins: bucket.wins,
+      losses: bucket.losses,
+      draws: bucket.draws,
+      hasFaced: true,
+      lastMatchDate: bucket.lastMatchDate,
+      timesFaced,
+      rivieraId: bucket.publicRivieraId,
+      rating: rivalRating,
+      linkedProfileIds: [...linkedIds],
+      linkedLegacyIds: [...linkedLegacyIds],
+      dueloEventIds: dueloEventIds.size ? [...dueloEventIds] : undefined,
+    };
+
+    rival.prediction = attachRivalPrediction(rival, options?.playerRating);
+    facedRivals.push(rival);
+  }
+
+  return sortConsolidatedRivals(facedRivals);
 }

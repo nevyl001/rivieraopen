@@ -9,6 +9,8 @@ export interface PartidoDetalle {
   games_contra: number;
   resultado: PartidoDetalleResultado;
   fecha?: string;
+  rival_legacy_ids?: string[];
+  partner_legacy_ids?: string[];
 }
 
 export interface ParticipacionMetadataWithDetalle {

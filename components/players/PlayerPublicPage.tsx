@@ -35,6 +35,7 @@ export function PlayerPublicPage({ player }: PlayerPublicPageProps) {
   const achievements = player.achievements ?? [];
   const achievementsDefaultOpen = achievements.length <= 3;
   const facedRivals = (player.rivals ?? []).filter((rival) => rival.hasFaced);
+  const playerDisplayName = `${player.firstName} ${player.lastName}`.trim();
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#0a0a0a] pt-20 pb-24 lg:pt-32 lg:pb-16">
@@ -117,11 +118,17 @@ export function PlayerPublicPage({ player }: PlayerPublicPageProps) {
 
             {facedRivals.length > 0 && (
               <PassportAccordion
-                title={t("profile.rivals.tabFaced")}
+                title={t("profile.rivals.rivalidadesTitle")}
                 subtitle={t("profile.rivals.subtitle")}
                 defaultOpen={false}
               >
-                <PlayerRivalsSection rivals={facedRivals} hideTitle />
+                <PlayerRivalsSection
+                  rivals={facedRivals}
+                  hideTitle
+                  playerName={playerDisplayName}
+                  playerPhoto={player.photo}
+                  historyEvents={historyEvents}
+                />
               </PassportAccordion>
             )}
 
@@ -168,7 +175,12 @@ export function PlayerPublicPage({ player }: PlayerPublicPageProps) {
               achievementCount={achievements.length}
             />
 
-            <PlayerRivalsSection rivals={player.rivals ?? []} />
+            <PlayerRivalsSection
+              rivals={(player.rivals ?? []).filter((r) => r.hasFaced)}
+              playerName={playerDisplayName}
+              playerPhoto={player.photo}
+              historyEvents={historyEvents}
+            />
 
             {player.partners && player.partners.length > 0 && (
               <PlayerPartnersSection partners={player.partners} />
