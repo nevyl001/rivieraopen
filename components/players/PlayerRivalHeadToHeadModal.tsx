@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { X } from "lucide-react";
 import type { PlayerRival } from "@/lib/types/playerHistory";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import { buildPlayerProfilePath } from "@/lib/playerProfileRoutes";
+import { competitiveCopyFromRival } from "@/lib/rivalNarrative";
 
 interface PlayerRivalHeadToHeadModalProps {
   rival: PlayerRival;
@@ -27,13 +28,22 @@ function h2hPillClass(rival: PlayerRival): string {
   return "border border-[#D4A72C]/35 bg-[#2a2410] text-[#D4A72C]";
 }
 
+function matchEventTitle(match: NonNullable<PlayerRival["matches"]>[number]): string {
+  const name = match.eventName?.trim() || "";
+  const round = match.round?.trim() || "";
+  if (name && round && !name.includes(round)) {
+    return `${name} · ${round}`;
+  }
+  return name || round || "Partido";
+}
+
 export function PlayerRivalHeadToHeadModal({
   rival,
   playerName,
   playerPhoto,
   onClose,
 }: PlayerRivalHeadToHeadModalProps) {
-  const { t } = useTranslation("rankings");
+  const { t, formatShortDate } = useTranslation("rankings");
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -57,6 +67,14 @@ export function PlayerRivalHeadToHeadModal({
 
   const prediction = rival.prediction;
   const matches = rival.matches ?? [];
+  const copy = useMemo(
+    () => competitiveCopyFromRival(rival, playerName),
+    [rival, playerName]
+  );
+
+  const lastMatchLabel = rival.lastMatchDate
+    ? formatShortDate(rival.lastMatchDate.slice(0, 10))
+    : null;
 
   return (
     <div
@@ -140,13 +158,35 @@ export function PlayerRivalHeadToHeadModal({
             </span>
           </div>
 
-          {rival.lastMatchDate && (
+          {lastMatchLabel && (
             <p className="mb-4 text-center text-[11px] text-[#666]">
-              {t("profile.rivals.lastMatch", {
-                date: rival.lastMatchDate.slice(0, 10),
-              })}
+              {t("profile.rivals.lastMatch", { date: lastMatchLabel })}
             </p>
           )}
+
+          <div className="mb-4 rounded-lg border border-[#252525] bg-[#141414] p-3">
+            <p className="text-[10px] uppercase tracking-[0.14em] text-[#555]">
+              {t("profile.rivals.nextMeetingTitle")}
+            </p>
+            <div className="mt-2 space-y-2">
+              <div>
+                <p className="text-[11px] font-medium text-[#F5F7FA]">
+                  {playerName}
+                </p>
+                <p className="text-xs leading-relaxed text-[#999]">
+                  {copy.nextForPlayer}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-medium text-[#F5F7FA]">
+                  {rival.nombre}
+                </p>
+                <p className="text-xs leading-relaxed text-[#999]">
+                  {copy.nextForRival}
+                </p>
+              </div>
+            </div>
+          </div>
 
           {prediction && (
             <div className="mb-4 rounded-lg border border-[#252525] bg-[#141414] p-3">
@@ -173,7 +213,12 @@ export function PlayerRivalHeadToHeadModal({
           )}
 
           {matches.length > 0 && (
-            <MatchList title={t("profile.rivals.matchListTitle")} matches={matches} t={t} />
+            <MatchList
+              title={t("profile.rivals.matchListTitle")}
+              matches={matches}
+              t={t}
+              formatShortDate={formatShortDate}
+            />
           )}
 
           <Link
@@ -182,6 +227,10 @@ export function PlayerRivalHeadToHeadModal({
           >
             {t("profile.rivals.viewRivalProfile")}
           </Link>
+
+          <p className="mt-4 text-center text-[10px] tracking-wide text-[#444]">
+            {t("profile.rivals.modalTagline")}
+          </p>
         </div>
       </div>
     </div>
@@ -227,10 +276,12 @@ function MatchList({
   title,
   matches,
   t,
+  formatShortDate,
 }: {
   title: string;
   matches: NonNullable<PlayerRival["matches"]>;
   t: (key: string, params?: Record<string, string>) => string;
+  formatShortDate: (date: Date | string) => string;
 }) {
   return (
     <div>
@@ -238,47 +289,47 @@ function MatchList({
         {title}
       </h3>
       <ul className="space-y-1.5">
-        {matches.map((match) => (
-          <li
-            key={`${match.id}-${match.date ?? ""}`}
-            className="rounded-lg border border-[#1f1f1f] bg-[#111] px-3 py-2"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="truncate text-xs font-medium text-white">
-                  {match.eventName}
-                </p>
-                <p className="truncate text-[11px] text-[#666]">
-                  {[
-                    match.date?.slice(0, 10) ||
-                      t("profile.rivals.dateUnconfirmed"),
-                    match.clubName,
-                    match.round,
-                    match.eventType,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-                {match.isWalkover ? (
-                  <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[#888]">
-                    {t("profile.rivals.walkoverLabel")}
+        {matches.map((match) => {
+          const day = match.date?.slice(0, 10);
+          const dateLabel = day
+            ? formatShortDate(day)
+            : t("profile.rivals.dateUnconfirmed");
+          return (
+            <li
+              key={`${match.id}-${match.date ?? ""}`}
+              className="rounded-lg border border-[#1f1f1f] bg-[#111] px-3 py-2"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-medium text-white">
+                    {matchEventTitle(match)}
                   </p>
-                ) : null}
+                  <p className="truncate text-[11px] text-[#666]">
+                    {[dateLabel, match.clubName, match.eventType]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                  {match.isWalkover ? (
+                    <p className="mt-0.5 text-[10px] uppercase tracking-wide text-[#888]">
+                      {t("profile.rivals.walkoverLabel")}
+                    </p>
+                  ) : null}
+                </div>
+                <span
+                  className={`shrink-0 text-xs font-semibold tabular-nums ${
+                    match.isDraw
+                      ? "text-[#D4A72C]"
+                      : match.won
+                        ? "text-[#a3e635]"
+                        : "text-[#f87171]"
+                  }`}
+                >
+                  {match.score}
+                </span>
               </div>
-              <span
-                className={`shrink-0 text-xs font-semibold tabular-nums ${
-                  match.isDraw
-                    ? "text-[#D4A72C]"
-                    : match.won
-                      ? "text-[#a3e635]"
-                      : "text-[#f87171]"
-                }`}
-              >
-                {match.score}
-              </span>
-            </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

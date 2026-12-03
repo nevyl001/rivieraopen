@@ -188,6 +188,9 @@ function HistoryEventCard({ event }: { event: PassportHistoryEvent }) {
                     </p>
                     <p className="break-all text-xs tabular-nums text-[#A1AAB8]">
                       {partido.score}
+                      {partido.sortDate && historyCalendarDay(partido.sortDate) ? (
+                        <> · {formatShortDate(historyCalendarDay(partido.sortDate) as string)}</>
+                      ) : null}
                     </p>
                   </div>
                   <span

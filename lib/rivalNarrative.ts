@@ -13,11 +13,34 @@ export interface RivalNarrativeParams {
   rivalWinStreak?: number;
 }
 
+export interface RivalCompetitiveCopy {
+  /** Frase corta visible en la tarjeta de la lista. */
+  listMessage: string;
+  /** Mensaje de «El próximo cruce» para el jugador de la ficha. */
+  nextForPlayer: string;
+  /** Mensaje de «El próximo cruce» para el rival. */
+  nextForRival: string;
+}
+
+function winWord(n: number): string {
+  return n === 1 ? "victoria" : "victorias";
+}
+
+function nextOrdinalLabel(n: number): string {
+  if (n === 3) return "tercera";
+  if (n === 4) return "cuarta";
+  if (n === 5) return "quinta";
+  return "siguiente";
+}
+
 /**
- * Frase deportiva visible en la lista. Solo usa resultados confirmados.
+ * Mensajes deportivos duales a partir del balance confirmado.
+ * «Puede igualar» solo con diferencia de una victoria.
  * No inventa pronósticos ni usa «tú».
  */
-export function buildRivalNarrative(params: RivalNarrativeParams): string {
+export function buildRivalCompetitiveCopy(
+  params: RivalNarrativeParams
+): RivalCompetitiveCopy {
   const {
     playerName,
     rivalName,
@@ -31,48 +54,133 @@ export function buildRivalNarrative(params: RivalNarrativeParams): string {
 
   const faced = timesFaced || wins + losses + draws;
   if (faced <= 0) {
-    return `Aún no hay cruces registrados entre ${playerName} y ${rivalName}.`;
+    const empty = `Aún no hay cruces registrados entre ${playerName} y ${rivalName}.`;
+    return {
+      listMessage: empty,
+      nextForPlayer: empty,
+      nextForRival: empty,
+    };
   }
 
   if (faced === 1) {
     if (draws === 1) {
-      return "Su primer partido terminó en empate. La serie sigue abierta.";
+      const msg =
+        "El primer duelo quedó igualado. La primera victoria sigue en juego.";
+      return {
+        listMessage:
+          "Su primer partido terminó en empate. La serie sigue abierta.",
+        nextForPlayer: msg,
+        nextForRival: msg,
+      };
     }
     if (wins === 1) {
-      return `${playerName} ganó el primer cruce. La revancha está abierta.`;
+      return {
+        listMessage: `${playerName} ganó el primer cruce. La revancha está abierta.`,
+        nextForPlayer: `${playerName} abrió la serie. Defiende la ventaja en el próximo cruce.`,
+        nextForRival: `${rivalName} va por la primera victoria. La revancha está abierta.`,
+      };
     }
-    return `${rivalName} ganó el primer cruce. La revancha está abierta.`;
+    return {
+      listMessage: `${rivalName} ganó el primer cruce. La revancha está abierta.`,
+      nextForPlayer: `${playerName} va por la primera victoria. La revancha está abierta.`,
+      nextForRival: `${rivalName} abrió la serie. Defiende la ventaja en el próximo cruce.`,
+    };
   }
 
   if (wins === 0 && losses === 0 && draws > 0) {
-    return `${faced} cruces, todos empates. La serie sigue abierta.`;
+    const msg = `${faced} cruces, todos empates. La primera victoria sigue en juego.`;
+    return {
+      listMessage: `${faced} cruces, todos empates. La serie sigue abierta.`,
+      nextForPlayer: msg,
+      nextForRival: msg,
+    };
   }
 
   if (wins === losses) {
-    return `Van ${wins}–${losses}. El próximo cruce puede romper el empate.`;
+    const both =
+      wins === 2
+        ? "Dos victorias por lado. ¿Quién se queda con la tercera?"
+        : `Van ${wins}–${losses}. El próximo cruce puede romper el empate.`;
+    return {
+      listMessage: `Van ${wins}–${losses}. El próximo cruce puede romper el empate.`,
+      nextForPlayer: both,
+      nextForRival: both,
+    };
   }
 
-  if (wins === 0 && losses >= 2) {
-    return `${rivalName} lleva ${losses} victorias. ${playerName} va por la primera.`;
+  if (wins === 0) {
+    return {
+      listMessage:
+        losses >= 2
+          ? `${rivalName} lleva ${losses} ${winWord(losses)}. ${playerName} va por la primera.`
+          : `${rivalName} lidera ${losses}–0. ${playerName} va por la primera.`,
+      nextForPlayer: `${playerName} va por la primera victoria. La remontada empieza con un partido.`,
+      nextForRival: `${rivalName} ya tiene ${losses} ${winWord(losses)}. Ve por la ${nextOrdinalLabel(losses + 1)}.`,
+    };
   }
 
-  if (losses === 0 && wins >= 2) {
-    return `${playerName} lleva ${wins} victorias. ${rivalName} va por la primera.`;
+  if (losses === 0) {
+    return {
+      listMessage:
+        wins >= 2
+          ? `${playerName} lleva ${wins} ${winWord(wins)}. ${rivalName} va por la primera.`
+          : `${playerName} lidera ${wins}–0. ${rivalName} va por la primera.`,
+      nextForPlayer: `${playerName} ya tiene ${wins} ${winWord(wins)}. Ve por la ${nextOrdinalLabel(wins + 1)}.`,
+      nextForRival: `${rivalName} va por la primera victoria. La remontada empieza con un partido.`,
+    };
   }
 
-  if (wins > losses) {
-    const base = `${playerName} lidera ${wins}–${losses}. ${rivalName} puede igualar la serie.`;
+  const leadBy = Math.abs(wins - losses);
+  const playerLeads = wins > losses;
+
+  if (playerLeads) {
+    let listMessage =
+      leadBy === 1
+        ? `${playerName} lidera ${wins}–${losses}. ${rivalName} puede igualar la serie.`
+        : `${playerName} lidera ${wins}–${losses}. ${rivalName} busca acortar la distancia.`;
     if (playerWinStreak >= 2) {
-      return `${base} Racha de ${playerWinStreak} para ${playerName}.`;
+      listMessage = `${listMessage} Racha de ${playerWinStreak} para ${playerName}.`;
     }
-    return base;
+
+    return {
+      listMessage,
+      nextForPlayer:
+        leadBy === 1
+          ? `Defiende la ventaja. Una victoria pone a ${playerName} ${wins + 1}–${losses}.`
+          : `${playerName} ya tiene ${wins} ${winWord(wins)}. Ve por la ${nextOrdinalLabel(wins + 1)}.`,
+      nextForRival:
+        leadBy === 1
+          ? `${rivalName} tiene el empate a una victoria. Ve por el ${wins}–${wins}.`
+          : `La remontada empieza con un partido. Ve por el ${wins}–${losses + 1}.`,
+    };
   }
 
-  const base = `${rivalName} lidera ${losses}–${wins}. ${playerName} puede igualar la serie.`;
+  let listMessage =
+    leadBy === 1
+      ? `${rivalName} lidera ${losses}–${wins}. ${playerName} puede igualar la serie.`
+      : `${rivalName} lidera ${losses}–${wins}. ${playerName} busca acortar la distancia.`;
   if (rivalWinStreak >= 2) {
-    return `${base} Racha de ${rivalWinStreak} para ${rivalName}.`;
+    listMessage = `${listMessage} Racha de ${rivalWinStreak} para ${rivalName}.`;
   }
-  return base;
+
+  return {
+    listMessage,
+    nextForPlayer:
+      leadBy === 1
+        ? `${playerName} tiene el empate a una victoria. Ve por el ${losses}–${losses}.`
+        : `La remontada empieza con un partido. Ve por el ${losses}–${wins + 1}.`,
+    nextForRival:
+      leadBy === 1
+        ? `Defiende la ventaja. Una victoria pone a ${rivalName} ${losses + 1}–${wins}.`
+        : `${rivalName} ya tiene ${losses} ${winWord(losses)}. Ve por la ${nextOrdinalLabel(losses + 1)}.`,
+  };
+}
+
+/**
+ * Frase deportiva visible en la lista. Solo usa resultados confirmados.
+ */
+export function buildRivalNarrative(params: RivalNarrativeParams): string {
+  return buildRivalCompetitiveCopy(params).listMessage;
 }
 
 export function narrativeFromRival(
@@ -80,6 +188,20 @@ export function narrativeFromRival(
   playerName: string
 ): string {
   return buildRivalNarrative({
+    playerName,
+    rivalName: rival.nombre,
+    wins: rival.wins,
+    losses: rival.losses,
+    draws: rival.draws,
+    timesFaced: rival.timesFaced ?? rival.wins + rival.losses + rival.draws,
+  });
+}
+
+export function competitiveCopyFromRival(
+  rival: PlayerRival,
+  playerName: string
+): RivalCompetitiveCopy {
+  return buildRivalCompetitiveCopy({
     playerName,
     rivalName: rival.nombre,
     wins: rival.wins,
