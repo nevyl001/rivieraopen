@@ -1,6 +1,7 @@
 import {
   collectRivalMatches,
   consolidateHeadToHeadByOfficialKey,
+  isSelfRivalBucket,
   sortConsolidatedRivals,
   type H2HRecord,
   type RivalIdentityRow,
@@ -59,6 +60,36 @@ describe("consolidateHeadToHeadByOfficialKey", () => {
     expect(bucket.draws).toBe(1);
     expect(bucket.lastMatchDate).toBe("2026-12-02");
     expect(bucket.linkedJugadorIds.size).toBe(2);
+  });
+
+  it("detects self rival buckets by Riviera ID or official key", () => {
+    const self = {
+      jugadorIds: new Set(["nevyl-main"]),
+      officialPlayerKeys: new Set(["key-nevyl"]),
+      publicRivieraIds: new Set(["RIV-00000011"]),
+    };
+    expect(
+      isSelfRivalBucket(
+        {
+          officialPlayerKey: "key-nevyl",
+          canonicalJugadorId: "other-club-row",
+          publicRivieraId: "RIV-00000011",
+          linkedJugadorIds: new Set(["other-club-row"]),
+        },
+        self
+      )
+    ).toBe(true);
+    expect(
+      isSelfRivalBucket(
+        {
+          officialPlayerKey: "key-other",
+          canonicalJugadorId: "santiago",
+          publicRivieraId: "RIV-00000099",
+          linkedJugadorIds: new Set(["santiago"]),
+        },
+        self
+      )
+    ).toBe(false);
   });
 
   it("keeps separate entries when official_player_key differs", () => {

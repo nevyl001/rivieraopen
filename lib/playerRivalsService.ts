@@ -14,6 +14,7 @@ import {
   attachRivalPrediction,
   collectRivalMatches,
   consolidateHeadToHeadByOfficialKey,
+  isSelfRivalBucket,
   sortConsolidatedRivals,
   type H2HRecord,
   type RivalIdentityRow,
@@ -669,13 +670,45 @@ export async function getPlayerRivals(
   // Origen (liga/reta/duelo) manda; historial con IDs aporta lo que falte.
   const h2hMap = mergeH2HMaps(source.h2h, historyH2H);
 
+  // Nunca trates al propio jugador (ni perfiles ligados) como rival.
+  const selfJugadorIds = new Set(identityBundle.jugadorIds);
+  for (const selfId of selfJugadorIds) {
+    h2hMap.delete(selfId);
+  }
+
   const facedIds = [...h2hMap.keys()];
   if (!facedIds.length) return [];
 
-  const identityMap = await fetchPublicRivalIdentityMap(facedIds);
+  const identityMap = await fetchPublicRivalIdentityMap([
+    ...facedIds,
+    ...selfJugadorIds,
+  ]);
+  const selfOfficialKeys = new Set<string>();
+  const selfRivieraIds = new Set<string>();
+  for (const id of selfJugadorIds) {
+    const identity = identityMap.get(id);
+    if (identity?.official_player_key) {
+      selfOfficialKeys.add(identity.official_player_key);
+    }
+    if (identity?.public_riviera_id) {
+      selfRivieraIds.add(identity.public_riviera_id);
+    }
+  }
+
   const consolidated = consolidateHeadToHeadByOfficialKey(h2hMap, identityMap);
   const canonicalIds = [
-    ...new Set([...consolidated.values()].map((b) => b.canonicalJugadorId)),
+    ...new Set(
+      [...consolidated.values()]
+        .filter(
+          (b) =>
+            !isSelfRivalBucket(b, {
+              jugadorIds: selfJugadorIds,
+              officialPlayerKeys: selfOfficialKeys,
+              publicRivieraIds: selfRivieraIds,
+            })
+        )
+        .map((b) => b.canonicalJugadorId)
+    ),
   ];
 
   const rankMap = await getCategoryRankMap(categoria, genero);
@@ -706,6 +739,16 @@ export async function getPlayerRivals(
   const facedRivals: PlayerRival[] = [];
 
   for (const bucket of consolidated.values()) {
+    if (
+      isSelfRivalBucket(bucket, {
+        jugadorIds: selfJugadorIds,
+        officialPlayerKeys: selfOfficialKeys,
+        publicRivieraIds: selfRivieraIds,
+      })
+    ) {
+      continue;
+    }
+
     const canonicalId = bucket.canonicalJugadorId;
     const row = profileById.get(canonicalId);
     const rankInfo = rivalRankLookup.get(canonicalId) ?? rankMap.get(canonicalId);

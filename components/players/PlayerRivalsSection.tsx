@@ -18,7 +18,27 @@ interface PlayerRivalsSectionProps {
   hideTitle?: boolean;
   playerName?: string;
   playerPhoto?: string;
+  playerId?: string;
+  playerRivieraId?: string | null;
   historyEvents?: PlayerHistoryEvent[];
+}
+
+function isSelfRivalCard(
+  rival: PlayerRival,
+  playerId?: string,
+  playerRivieraId?: string | null
+): boolean {
+  if (playerId && rival.id === playerId) return true;
+  if (
+    playerId &&
+    (rival.linkedProfileIds ?? []).includes(playerId)
+  ) {
+    return true;
+  }
+  const selfRiv = playerRivieraId?.trim();
+  const rivalRiv = rival.rivieraId?.trim();
+  if (selfRiv && rivalRiv && selfRiv === rivalRiv) return true;
+  return false;
 }
 
 function h2hPillClass(rival: PlayerRival): string {
@@ -66,6 +86,8 @@ export function PlayerRivalsSection({
   hideTitle = false,
   playerName = "",
   playerPhoto = "/img/players/players-1.png",
+  playerId,
+  playerRivieraId,
   historyEvents = [],
 }: PlayerRivalsSectionProps) {
   const { t } = useTranslation("rankings");
@@ -73,6 +95,7 @@ export function PlayerRivalsSection({
   const [activeRival, setActiveRival] = useState<PlayerRival | null>(null);
 
   function openRival(rival: PlayerRival) {
+    if (isSelfRivalCard(rival, playerId, playerRivieraId)) return;
     const linkedIds = new Set(rival.linkedProfileIds ?? [rival.id]);
     const linkedLegacyIds = new Set(rival.linkedLegacyIds ?? []);
     const historyMatches = collectRivalMatches({
@@ -89,12 +112,22 @@ export function PlayerRivalsSection({
 
   const query = normalizeSearch(search);
 
-  const filtered = useMemo(
-    () => rivals.filter((rival) => rival.hasFaced && rivalMatchesSearch(rival, query)),
-    [rivals, query]
+  const facedOthers = useMemo(
+    () =>
+      rivals.filter(
+        (rival) =>
+          rival.hasFaced &&
+          !isSelfRivalCard(rival, playerId, playerRivieraId)
+      ),
+    [rivals, playerId, playerRivieraId]
   );
 
-  if (!rivals.length) return null;
+  const filtered = useMemo(
+    () => facedOthers.filter((rival) => rivalMatchesSearch(rival, query)),
+    [facedOthers, query]
+  );
+
+  if (!facedOthers.length) return null;
 
   return (
     <div className="w-full max-w-full overflow-x-hidden">

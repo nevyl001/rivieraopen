@@ -127,6 +127,8 @@ export function PlayerPublicPage({ player }: PlayerPublicPageProps) {
                   hideTitle
                   playerName={playerDisplayName}
                   playerPhoto={player.photo}
+                  playerId={player.id}
+                  playerRivieraId={player.rivieraId}
                   historyEvents={historyEvents}
                 />
               </PassportAccordion>
@@ -179,6 +181,8 @@ export function PlayerPublicPage({ player }: PlayerPublicPageProps) {
               rivals={(player.rivals ?? []).filter((r) => r.hasFaced)}
               playerName={playerDisplayName}
               playerPhoto={player.photo}
+              playerId={player.id}
+              playerRivieraId={player.rivieraId}
               historyEvents={historyEvents}
             />
 

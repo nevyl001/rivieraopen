@@ -99,6 +99,36 @@ export function consolidateHeadToHeadByOfficialKey(
   return byKey;
 }
 
+export interface SelfRivalIdentity {
+  jugadorIds: Set<string>;
+  officialPlayerKeys: Set<string>;
+  publicRivieraIds: Set<string>;
+}
+
+/** True si el bucket es el mismo jugador de la ficha (por ID / key / Riviera ID). */
+export function isSelfRivalBucket(
+  bucket: {
+    officialPlayerKey: string;
+    canonicalJugadorId: string;
+    publicRivieraId: string | null;
+    linkedJugadorIds: Set<string>;
+  },
+  self: SelfRivalIdentity
+): boolean {
+  if (self.jugadorIds.has(bucket.canonicalJugadorId)) return true;
+  if (self.officialPlayerKeys.has(bucket.officialPlayerKey)) return true;
+  if (
+    bucket.publicRivieraId &&
+    self.publicRivieraIds.has(bucket.publicRivieraId)
+  ) {
+    return true;
+  }
+  for (const id of bucket.linkedJugadorIds) {
+    if (self.jugadorIds.has(id)) return true;
+  }
+  return false;
+}
+
 function rivalTouchesPartido(
   partidoRivalIds: string[] | undefined,
   linkedIds: Set<string>,

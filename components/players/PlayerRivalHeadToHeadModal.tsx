@@ -168,24 +168,9 @@ export function PlayerRivalHeadToHeadModal({
             <p className="text-[10px] uppercase tracking-[0.14em] text-[#555]">
               {t("profile.rivals.nextMeetingTitle")}
             </p>
-            <div className="mt-2 space-y-2">
-              <div>
-                <p className="text-[11px] font-medium text-[#F5F7FA]">
-                  {playerName}
-                </p>
-                <p className="text-xs leading-relaxed text-[#999]">
-                  {copy.nextForPlayer}
-                </p>
-              </div>
-              <div>
-                <p className="text-[11px] font-medium text-[#F5F7FA]">
-                  {rival.nombre}
-                </p>
-                <p className="text-xs leading-relaxed text-[#999]">
-                  {copy.nextForRival}
-                </p>
-              </div>
-            </div>
+            <p className="mt-2 text-xs leading-relaxed text-[#ccc]">
+              {copy.nextForPlayer}
+            </p>
           </div>
 
           {prediction && (
