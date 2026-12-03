@@ -128,8 +128,7 @@ export async function buildBroadIdToJugadorMap(
   if (!supabase) return map;
 
   const unique = [...new Set(candidateIds.filter(Boolean))];
-  for (const id of unique) map.set(id, id);
-
+  // Solo mapear IDs que existan en riviera_jugadores (nunca dejar un liga_id crudo).
   const addRows = (rows: Array<Record<string, unknown>>) => {
     for (const row of rows) {
       const jid = String(row.id);
@@ -286,7 +285,8 @@ export async function collectSourceRivalMatches(
         const jornadaNum = raw.ronda != null ? `Ronda ${raw.ronda}` : undefined;
 
         for (const oppLigaId of oppSide) {
-          const rivalJugadorId = idMap.get(oppLigaId) ?? oppLigaId;
+          const rivalJugadorId = idMap.get(oppLigaId);
+          if (!rivalJugadorId) continue;
           pushRow({
             matchKey: `liga:${raw.id}:${rivalJugadorId}`,
             rivalJugadorId,
@@ -395,7 +395,8 @@ export async function collectSourceRivalMatches(
 
         for (const legacyId of oppLegacy) {
           if (myLegacy.has(legacyId)) continue;
-          const rivalJugadorId = idMap.get(legacyId) ?? legacyId;
+          const rivalJugadorId = idMap.get(legacyId);
+          if (!rivalJugadorId) continue;
           pushRow({
             matchKey: `match:${raw.id}:${rivalJugadorId}`,
             rivalJugadorId,

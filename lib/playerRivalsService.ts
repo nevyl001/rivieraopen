@@ -729,7 +729,10 @@ export async function getPlayerRivals(
     const nombre =
       row?.nombre?.trim() ||
       bucket.displayName?.trim() ||
-      "Jugador";
+      "";
+
+    // Sin perfil Riviera resoluble no publicamos la fila (evita «Jugador» huérfano).
+    if (!nombre) continue;
 
     const timesFaced = bucket.wins + bucket.losses + bucket.draws;
     const rivalRating = row ? parseJugadorRating(row as JugadorRow) : null;
