@@ -85,7 +85,7 @@ export function PlayerRivalsSection({
   rivals,
   hideTitle = false,
   playerName = "",
-  playerPhoto = "/img/players/players-1.png",
+  playerPhoto = "/img/logo-badge.png",
   playerId,
   playerRivieraId,
   historyEvents = [],

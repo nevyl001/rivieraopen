@@ -11,7 +11,7 @@ import {
   type SitioOficialJugadorRow,
 } from "@/lib/officialRankingVisibility";
 
-const DEFAULT_PHOTO = "/img/players/players-1.png";
+const DEFAULT_PHOTO = "/img/logo-badge.png";
 
 interface JugadorContactRow {
   id: string;

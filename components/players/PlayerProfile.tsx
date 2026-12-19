@@ -9,6 +9,10 @@ import { getCategoryTranslationKey } from "@/lib/categoryUtils";
 import { PlayerSocialIcons, playerHasSocials } from "@/components/rankings/PlayerSocialIcons";
 import { ShareProfileButton } from "@/components/players/ShareProfileButton";
 import { PassportQrModal } from "@/components/players/PassportQrModal";
+import {
+  officialPortraitSrc,
+  RIVIERA_FALLBACK_LOGO,
+} from "@/lib/rankingPresentation";
 
 interface PlayerProfileProps {
   player: PlayerProfileDetail;
@@ -32,15 +36,22 @@ function PlayerPhotoFrame({
   title?: string;
   badges?: string[];
 }) {
+  const portraitSrc = officialPortraitSrc(src);
+  const displaySrc = portraitSrc ?? RIVIERA_FALLBACK_LOGO;
+
   return (
     <div className="relative aspect-[4/5] w-full max-w-[400px] overflow-hidden rounded-2xl bg-[#111] shadow-[0_16px_48px_rgba(0,0,0,0.45)] ring-1 ring-[#2a2a2a]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={src}
+        src={displaySrc}
         alt={alt}
         loading={priority ? "eager" : "lazy"}
         decoding="async"
-        className="absolute inset-0 h-full w-full object-cover object-[50%_20%]"
+        className={
+          portraitSrc
+            ? "absolute inset-0 h-full w-full object-cover object-[50%_20%]"
+            : "absolute inset-0 h-full w-full object-contain p-12 opacity-90"
+        }
       />
       {(title || (badges && badges.length > 0)) && (
         <>

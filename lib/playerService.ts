@@ -40,7 +40,7 @@ import { resolveShareProfileUrl } from "@/lib/playerPassportUrls";
 import { resolveJugadorIdFromProfileParam } from "@/lib/playerProfileRoutes";
 import type { OfficialHistorialEntry } from "@/lib/officialPlayerProfileService";
 
-const DEFAULT_PHOTO = "/img/players/players-1.png";
+const DEFAULT_PHOTO = "/img/logo-badge.png";
 
 /**
  * Club de origen = club de registro del jugador.

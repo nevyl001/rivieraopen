@@ -9,7 +9,7 @@ import type {
 } from "@/lib/types/playerPassport";
 import type { PlayerHistoryEvent } from "@/lib/types/playerHistory";
 
-const DEFAULT_PHOTO = "/img/players/players-1.png";
+const DEFAULT_PHOTO = "/img/logo-badge.png";
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
   torneo_express: "Torneo",

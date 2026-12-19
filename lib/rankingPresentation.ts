@@ -1,6 +1,7 @@
 import { formatFeaturedRank } from "@/lib/featuredPlayersContrast";
 
 export const RANKING_STOCK_PHOTO = "/img/players/players-1.png";
+export const RIVIERA_FALLBACK_LOGO = "/img/logo-badge.png";
 
 export function playerDisplayName(player: {
   firstName: string;
@@ -22,7 +23,9 @@ export function officialPortraitSrc(
   photo: string | null | undefined
 ): string | null {
   const value = photo?.trim();
-  if (!value || value === RANKING_STOCK_PHOTO) return null;
+  if (!value || value === RANKING_STOCK_PHOTO || value === RIVIERA_FALLBACK_LOGO) {
+    return null;
+  }
   return value;
 }
 
