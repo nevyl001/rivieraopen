@@ -1,5 +1,6 @@
 "use client";
 
+import { RivieraCardEntry } from "./RivieraCardEntry";
 import { useCallback, useState } from "react";
 import { Check, Copy, QrCode } from "lucide-react";
 import { countryCodeToFlag } from "@/components/ui/CountryFlag";
@@ -328,6 +329,7 @@ export function PlayerProfile({ player }: PlayerProfileProps) {
   const fuerzaLabel = t(getCategoryTranslationKey(player.category));
   const playerName = `${player.firstName} ${player.lastName}`.trim();
   const passport = player.passport;
+  const cardId = passport?.rivieraId ?? player.rivieraId;
   const statusLabel =
     passport?.status === "OFICIAL_RIVIERA"
       ? t("passport.statusOfficial")
@@ -457,6 +459,10 @@ export function PlayerProfile({ player }: PlayerProfileProps) {
         registrationLine={compactRegistrationLine}
       />
 
+      <div className="lg:hidden">
+        <RivieraCardEntry id={cardId} />
+      </div>
+
       <div className="hidden gap-2 sm:flex lg:hidden">
         <ShareProfileButton
           playerId={player.id}
@@ -491,6 +497,7 @@ export function PlayerProfile({ player }: PlayerProfileProps) {
                 : t("genders.varonil"),
             ]}
           />
+          <div className="mt-4"><RivieraCardEntry id={cardId} desktop /></div>
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-3.5">
