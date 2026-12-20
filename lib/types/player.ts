@@ -86,6 +86,7 @@ export interface RatingHistorialEntry {
 }
 
 export interface PlayerProfileDetail extends Player {
+  clubRanks?: { club: string; name: string; position: number }[];
   slug: string | null;
   age: number | null;
   birthDate: string | null;

@@ -1,0 +1,209 @@
+.ro-passport {
+  --line: color-mix(in srgb, currentColor 15%, transparent);
+  --muted: var(--color-neutral-400, silver);
+  --panel: var(--color-neutral-900, black);
+}
+.ro-passport .passport-shell {
+  width: min(100% - 2rem, 1280px);
+  margin-inline: auto;
+}
+.ro-passport .passport-layout {
+  display: grid;
+  align-items: start;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ro-passport .passport-layout > * {
+  min-width: 0;
+}
+.ro-passport .passport-identity {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ro-passport .passport-photo {
+  aspect-ratio: 1.18;
+  max-height: 390px;
+}
+.ro-passport .passport-photo span {
+  font-size: 0.77rem;
+}
+.ro-passport .passport-bio {
+  display: grid;
+  gap: 0.45rem;
+  padding-inline: 0.25rem;
+}
+.ro-passport .passport-bio p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.ro-passport .passport-bio strong {
+  color: white;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.ro-passport .passport-bio button {
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+  margin-top: 0.25rem;
+  justify-content: space-between;
+  min-height: 40px;
+}
+.ro-passport .passport-bio button span {
+  font-size: 1rem;
+}
+.ro-passport .passport-heading {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.ro-passport .passport-heading h2 {
+  font:
+    400 clamp(1.7rem, 3.1vw, 2.65rem)/1.1 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  margin-top: 0.5rem;
+}
+.ro-passport .passport-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.ro-passport .passport-metrics div {
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  padding: 0.85rem;
+  background: var(--panel);
+}
+.ro-passport .passport-metrics dt,
+.ro-passport .passport-clubs h2,
+.ro-passport .passport-detail h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+  font-size: 0.73rem;
+  font-weight: 550;
+}
+.ro-passport .passport-metrics dd {
+  font-size: clamp(1.75rem, 2.4vw, 2.1rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  margin-top: 0.35rem;
+}
+.ro-passport .passport-clubs {
+  margin-top: 1.35rem;
+}
+.ro-passport .passport-clubs ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+.ro-passport .passport-clubs li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  font-size: 0.9rem;
+  padding: 0.7rem 0.85rem;
+}
+.ro-passport .passport-clubs a:hover {
+  text-decoration: underline;
+}
+.ro-passport
+  .passport-detail
+  :is(
+    [class*="text-[#555]"],
+    [class*="text-[#444]"],
+    [class*="text-[#666]"],
+    [class*="text-[#A1AAB8]"]
+  ) {
+  color: var(--muted);
+}
+.ro-passport .passport-detail [class*="bg-[#14171C]"] {
+  background: var(--panel);
+  border-color: var(--line);
+}
+.ro-passport
+  .passport-detail
+  :is([class*="text-[9px]"], [class*="text-[10px]"]) {
+  font-size: 0.75rem;
+}
+.ro-passport .passport-detail .grid > * {
+  min-width: 0;
+}
+@media (min-width: 40rem) {
+  .ro-passport .passport-shell {
+    width: min(100% - 3rem, 1280px);
+  }
+  .ro-passport .passport-identity {
+    grid-template-columns: minmax(0, 43%) minmax(0, 1fr);
+    align-items: center;
+  }
+  .ro-passport .passport-photo {
+    grid-row: span 2;
+    aspect-ratio: 1;
+    height: 100%;
+    min-height: 19rem;
+  }
+  .ro-passport .passport-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .ro-passport .passport-layout {
+    grid-template-columns: 30% minmax(0, 1fr);
+    gap: 1.5rem clamp(1.5rem, 3vw, 3rem);
+  }
+  .ro-passport .passport-identity {
+    grid-template-columns: 1fr;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 6rem;
+  }
+  .ro-passport .passport-photo {
+    aspect-ratio: 1;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+  }
+  .ro-passport .passport-detail {
+    grid-column: 2;
+  }
+  .ro-passport .passport-heading h2 {
+    white-space: nowrap;
+  }
+  .ro-passport .passport-detail .grid[class*="lg:grid-cols-3"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+}
+@media (max-height: 840px) {
+  .ro-passport .passport-identity {
+    position: static;
+  }
+}
+.ro-passport .passport-detail svg:not(.lucide),
+.ro-passport .passport-bio a {
+  filter: grayscale(1);
+}
+.ro-passport .passport-bio a {
+  box-shadow: none;
+}
+.ro-passport .passport-bio a:hover { opacity: .8; }
+@media (min-width:64rem) {
+  .ro-passport .passport-detail .grid[class*="lg:grid-cols-3"] > :last-child {grid-column: span 2}
+}
+@media (min-width:64rem) and (max-width:76rem) {
+  .ro-passport .passport-heading h2 {white-space:normal;font-size:1.85rem}
+}
