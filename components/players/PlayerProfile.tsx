@@ -1,5 +1,6 @@
 "use client";
 
+import { PlayerSeasonRatingRow } from "./PlayerSeasonRatingRow";
 import { RivieraCardEntry } from "./RivieraCardEntry";
 import { useCallback, useState } from "react";
 import { Check, Copy, QrCode } from "lucide-react";
@@ -214,7 +215,9 @@ export function PlayerProfile({ player }: PlayerProfileProps) {
   const desktopStats = [
     mobileMetrics[0],
     mobileMetrics[1],
+    mobileMetrics[2],
     mobileMetrics[3],
+    { label: t("profile.losses"), value: String(player.stats.derrotas) },
     {
       label: t("profile.winRate"),
       value: `${player.stats.pctVictorias}%`,
@@ -315,6 +318,9 @@ export function PlayerProfile({ player }: PlayerProfileProps) {
             </div>
           ))}
         </dl>
+        <div className="passport-evolution">
+          <PlayerSeasonRatingRow player={player} />
+        </div>
         {!!player.clubRanks?.length && (
           <section className="passport-clubs">
             <h2>Rankings por club</h2>

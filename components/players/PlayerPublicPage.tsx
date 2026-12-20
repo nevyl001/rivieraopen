@@ -9,7 +9,6 @@ import {
 import { PlayerStatsGrid } from "@/components/players/PlayerStatsGrid";
 import { PlayerHistorySection } from "@/components/players/PlayerHistorySection";
 import { PlayerRivalsSection } from "@/components/players/PlayerRivalsSection";
-import { PlayerSeasonRatingRow } from "@/components/players/PlayerSeasonRatingRow";
 import { PlayerCareerSummarySection } from "@/components/players/PlayerCareerSummarySection";
 import { PlayerClubsSection } from "@/components/players/PlayerClubsSection";
 import { PlayerPartnersSection } from "@/components/players/PlayerPartnersSection";
@@ -65,8 +64,6 @@ export function PlayerPublicPage({ player }: PlayerPublicPageProps) {
                 />
               </PassportAccordion>
             )}
-
-            <PlayerSeasonRatingRow player={player} />
 
             {hasPersonalInfo && (
               <PassportAccordion
@@ -158,8 +155,6 @@ export function PlayerPublicPage({ player }: PlayerPublicPageProps) {
             {player.careerSummary && (
               <PlayerCareerSummarySection summary={player.careerSummary} />
             )}
-
-            <PlayerSeasonRatingRow player={player} />
 
             <div
               className={`grid grid-cols-1 gap-6 border-t border-[#222] pt-6 ${

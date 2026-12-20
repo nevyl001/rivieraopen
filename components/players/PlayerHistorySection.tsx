@@ -85,7 +85,7 @@ function HistoryEventCard({ event }: { event: PassportHistoryEvent }) {
         type="button"
         onClick={() => canExpand && setOpen((prev) => !prev)}
         disabled={!canExpand}
-        className={`w-full px-3 py-2.5 text-left lg:px-4 lg:py-3 ${
+        className={`passport-event w-full px-3 py-2.5 text-left lg:px-4 lg:py-3 ${
           canExpand ? "hover:bg-white/[0.02]" : "cursor-default"
         }`}
       >
@@ -324,7 +324,7 @@ export function PlayerHistorySection({
         </p>
       ) : (
         <>
-          <div className={`mb-4 grid gap-2 ${statGrid}`}>
+          <div className={`passport-totals mb-4 grid gap-2 ${statGrid}`}>
             <TrajectoryStat
               label={t("profile.history.participations")}
               value={grouped.participationCount}
@@ -400,7 +400,7 @@ export function PlayerHistorySection({
 function TrajectoryStat({ label, value }: { label: string; value: number }) {
   return (
     <div className="min-w-0 rounded-[10px] border border-[#2A2F38] bg-[#14171C] px-2.5 py-2 lg:px-3 lg:py-2.5">
-      <p className="truncate text-[10px] uppercase tracking-[0.12em] text-[#A1AAB8]">
+      <p className="break-words text-[10px] uppercase tracking-[0.12em] text-[#A1AAB8]">
         {label}
       </p>
       <p className="mt-1 text-lg font-semibold tabular-nums leading-none text-[#F5F7FA] lg:text-xl">
@@ -428,7 +428,8 @@ function MonthBlock({
       <button
         type="button"
         onClick={onToggle}
-        className="flex min-h-11 w-full items-center justify-between gap-3 py-2 text-left"
+        aria-expanded={open}
+        className="passport-month flex min-h-11 w-full items-center justify-between gap-3 py-2 text-left"
       >
         <span className="min-w-0">
           <span className="block text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F7FA]">
