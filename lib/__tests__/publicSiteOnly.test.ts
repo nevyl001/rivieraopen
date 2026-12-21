@@ -12,7 +12,7 @@ it("keeps independent login and write handlers out of the app", () => {
 it.each(["/admin", "/admin/login?from=old", "/admin/dashboard"])("opens Retas New directly from %s", path => {
   const response = proxy(new NextRequest("https://www.rivieraopen.com" + path));
   expect(response.status).toBe(307);
-  expect(response.headers.get("location")).toBe("https://appriviera.rivieraopen.com/");
+  expect(response.headers.get("location")).toBe("https://appriviera.rivieraopen.com/admin-login");
   expect(response.headers.has("set-cookie")).toBe(false);
 });
 

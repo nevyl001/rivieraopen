@@ -1,5 +1,5 @@
 import { TournamentsPageClient } from "./TournamentsPageClient";
-import RepositoryFactory from "@/lib/data/repositories/repository-factory";
+import { getPublications } from "@/lib/publications";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -22,10 +22,6 @@ export const metadata: Metadata = {
 };
 
 export default async function TournamentsPage() {
-  // Fetch tournaments on the server
-  const tournamentRepository =
-    await RepositoryFactory.getTournamentRepository();
-  const tournaments = await tournamentRepository.getAll();
-
+  const { tournaments } = await getPublications();
   return <TournamentsPageClient initialTournaments={tournaments} />;
 }

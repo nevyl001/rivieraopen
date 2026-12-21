@@ -1,17 +1,8 @@
-import RepositoryFactory from "@/lib/data/repositories/repository-factory";
+import { getPublications } from "@/lib/publications";
 import { UpcomingTournamentsClient } from "./UpcomingTournamentsClient";
 
 export async function UpcomingTournamentsServer() {
-  try {
-    const tournamentRepository =
-      await RepositoryFactory.getTournamentRepository();
-    const allTournaments = await tournamentRepository.getAll();
-
-    const featuredTournaments = allTournaments.slice(0, 4);
-
-    return <UpcomingTournamentsClient tournaments={featuredTournaments} />;
-  } catch (error) {
-    console.error("UpcomingTournamentsServer:", error);
-    return <UpcomingTournamentsClient tournaments={[]} />;
-  }
+  const { tournaments } = await getPublications();
+  if (!tournaments.length) return null;
+  return <UpcomingTournamentsClient tournaments={tournaments.slice(0,4)} />;
 }

@@ -4,9 +4,9 @@ import Image from "next/image";
 import { Container } from "@/components/ui";
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
 import { useTranslation } from "@/lib/hooks/useTranslation";
-import { sponsors } from "@/lib/data/mock/sponsors";
+import type { Sponsor } from "@/lib/types/sponsor";
 
-export function FeaturedSponsors() {
+export function FeaturedSponsors({ sponsors }: { sponsors: Sponsor[] }) {
   const { t } = useTranslation("home");
 
   if (sponsors.length === 0) return null;

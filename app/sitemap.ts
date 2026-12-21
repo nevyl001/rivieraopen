@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
-import { tournaments } from "@/lib/data/mock/tournaments";
+import { getPublications } from "@/lib/publications";
+export const dynamic = "force-dynamic";
 import { loadPlayerPassportIdentity } from "@/lib/playerPassportIdentityService";
 import { resolveShareProfileUrl } from "@/lib/playerPassportUrls";
 import { getRankingPublico } from "@/lib/rankingService";
@@ -41,6 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // Tournament pages
+  const { tournaments } = await getPublications();
   const tournamentPages = tournaments.map((tournament) => ({
     url: `${baseUrl}/tournaments/${tournament.id}`,
     lastModified: new Date(tournament.date),
