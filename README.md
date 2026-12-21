@@ -167,77 +167,12 @@ riviera-open-web/
 └── public/               # Static assets
 ```
 
-## Admin Interface
+## Administración
 
-The admin interface provides a secure, web-based content management system for managing all website content.
-
-### Accessing the Admin Interface
-
-1. Navigate to `/admin` in your browser
-2. Log in with admin credentials
-3. Manage players, tournaments, gallery, and more
-
-### Admin Credentials
-
-**Development**:
-
-```env
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=admin123
-```
-
-**Production**:
-Set secure credentials in environment variables:
-
-```env
-ADMIN_USERNAME=your_secure_username
-ADMIN_PASSWORD=your_secure_password
-```
-
-### Admin Features
-
-- **Player Management**: Create, edit, delete players; manage rankings
-- **Tournament Management**: Create tournaments, add categories, set winners
-- **Photo Management**: Upload and organize tournament and gallery photos
-- **Bulk Operations**: Perform actions on multiple items at once
-- **Data Export**: Export players and tournaments to CSV
-- **Audit Log**: Track all administrative actions
-- **Search & Filter**: Quickly find specific content
-- **Responsive Design**: Works on desktop, tablet, and mobile
-
-### Security Features
-
-- Session-based authentication with HTTP-only cookies
-- CSRF protection on all state-changing operations
-- Rate limiting on login attempts (5 per 15 minutes)
-- Input sanitization to prevent XSS and SQL injection
-- Audit logging of all administrative actions
-- Automatic session expiration (24 hours)
-
-### Admin User Guide
-
-For detailed instructions on using the admin interface, see [ADMIN_USER_GUIDE.md](ADMIN_USER_GUIDE.md).
-
-### Admin Environment Setup
-
-The admin interface works with both dev (mock) and prod (database) environments:
-
-**Development Mode** (Mock Data):
-
-```env
-NEXT_PUBLIC_ENV=dev
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=admin123
-```
-
-**Production Mode** (Database):
-
-```env
-NEXT_PUBLIC_ENV=prod
-DATABASE_URL=postgresql://user:password@host:port/database
-ADMIN_USERNAME=your_secure_username
-ADMIN_PASSWORD=your_secure_password
-```
+La administración se realiza únicamente en [Retas New](https://appriviera.rivieraopen.com/).
+El sitio no autentica administradores. Los enlaces GET antiguos de /admin llevan al
+sistema existente. /api/admin está retirado. No aplicar el SQL histórico de sesiones
+ni configurar credenciales administrativas aquí.
 
 ## Deployment
 
@@ -266,9 +201,6 @@ Create a `.env.local` file in the root directory (copy from `.env.local.example`
 # Environment (dev or prod)
 NEXT_PUBLIC_ENV=dev
 
-# Admin credentials
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=admin123
 
 # Cloudinary (for file uploads)
 CLOUDINARY_CLOUD_NAME=your-cloud-name
@@ -287,9 +219,6 @@ NEXT_PUBLIC_ENV=prod
 # Database connection string
 DATABASE_URL=postgresql://user:password@host:port/database
 
-# Admin credentials (use secure values!)
-ADMIN_USERNAME=your_secure_username
-ADMIN_PASSWORD=your_secure_password
 
 # Cloudinary (for file uploads)
 CLOUDINARY_CLOUD_NAME=your-cloud-name

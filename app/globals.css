@@ -341,25 +341,3 @@ body {
     opacity: 1 !important;
   }
 }
-
-/* Admin Light Theme Override */
-.admin-light-theme {
-  background-color: #f9fafb !important;
-  color: #111827 !important;
-}
-
-.admin-light-theme * {
-  color: inherit;
-}
-
-.admin-light-theme input,
-.admin-light-theme textarea,
-.admin-light-theme select {
-  background-color: white !important;
-  color: #111827 !important;
-  border-color: #d1d5db !important;
-}
-
-.admin-light-theme button {
-  color: inherit;
-}
