@@ -2,19 +2,15 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    formats: ["image/webp", "image/avif"],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    minimumCacheTTL: 60,
+    formats: ["image/webp"],
+    deviceSizes: [640, 828, 1080, 1200, 1920, 2048],
+    imageSizes: [32, 48, 64, 96, 128, 256, 384],
+    // Las fotos de jugadores llevan ?v=<timestamp>; un cambio de foto genera otra URL.
+    minimumCacheTTL: 2678400,
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**", // Allow all HTTPS domains (less secure but flexible)
-      },
-      {
-        protocol: "http",
-        hostname: "localhost", // Allow localhost for development
-      },
+      { protocol: "https", hostname: "*.supabase.co" },
+      { protocol: "https", hostname: "res.cloudinary.com" },
+      { protocol: "http", hostname: "localhost" },
     ],
   },
   compress: true,

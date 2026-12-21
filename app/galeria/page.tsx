@@ -2,7 +2,7 @@ import { GaleriaPageClient } from "@/components/gallery/GaleriaPageClient";
 import { getEventos } from "@/lib/galeriaService";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 900;
 
 export const metadata: Metadata = {
   title: "Galería - Riviera Open",

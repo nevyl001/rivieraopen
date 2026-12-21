@@ -3,7 +3,11 @@ import { PlayerPublicPage } from "@/components/players/PlayerPublicPage";
 import { getJugadorPublico } from "@/lib/playerService";
 import { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 interface PlayerPageProps {
   params: Promise<{

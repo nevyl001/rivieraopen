@@ -1,4 +1,8 @@
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import {
+  listExpressGrupoIdsForOrganizer,
+  listExpressTorneoIdsForOrganizer,
+} from "@/lib/expressTorneoIndex";
 import { getPlayerHistoryEvents } from "@/lib/playerHistoryService";
 import { PlayerHistoryEvent } from "@/lib/types/playerHistory";
 import { PlayerSeasonTimeline, SeasonTimelinePoint } from "@/lib/types";
@@ -57,16 +61,9 @@ function isAjusteManual(metadata: ParticipacionMetadata | null): boolean {
 async function getOrgTorneoExpressIds(
   organizadorId: string
 ): Promise<Set<string>> {
-  const supabase = getSupabaseClient();
-  if (!supabase) return new Set();
-
-  const { data, error } = await supabase
-    .from("torneo_express")
-    .select("id")
-    .eq("organizador_id", organizadorId);
-
-  if (error || !data?.length) return new Set();
-  return new Set(data.map((row) => row.id as string));
+  const { ids, error } = await listExpressTorneoIdsForOrganizer(organizadorId);
+  if (error || !ids.length) return new Set();
+  return new Set(ids);
 }
 
 function belongsToOrganizador(
@@ -295,23 +292,10 @@ async function eventsFromExpressPartidos(
   const supabase = getSupabaseClient();
   if (!supabase) return [];
 
-  const { data: torneos, error: torneosError } = await supabase
-    .from("torneo_express")
-    .select("id")
-    .eq("organizador_id", organizadorId);
+  const { ids: grupoIds, error: gruposError } =
+    await listExpressGrupoIdsForOrganizer(organizadorId);
 
-  if (torneosError || !torneos?.length) return [];
-
-  const torneoIds = torneos.map((row) => row.id as string);
-
-  const { data: grupos, error: gruposError } = await supabase
-    .from("torneo_express_grupos")
-    .select("id")
-    .in("torneo_id", torneoIds);
-
-  if (gruposError || !grupos?.length) return [];
-
-  const grupoIds = grupos.map((row) => row.id as string);
+  if (gruposError || !grupoIds.length) return [];
 
   const { data: partidos, error: partidosError } = await supabase
     .from("torneo_express_partidos")

@@ -2,7 +2,7 @@ import { TournamentsPageClient } from "./TournamentsPageClient";
 import RepositoryFactory from "@/lib/data/repositories/repository-factory";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Tournaments - Riviera Open",

@@ -3,7 +3,11 @@ import RepositoryFactory from "@/lib/data/repositories/repository-factory";
 import { TournamentDetailClient } from "./TournamentDetailClient";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 interface TournamentPageProps {
   params: Promise<{

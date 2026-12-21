@@ -1,4 +1,5 @@
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { listExpressGrupoIdsForOrganizer } from "@/lib/expressTorneoIndex";
 import { getCompetitionRankAtIndex } from "@/lib/rankingUtils";
 import {
   fetchDuelosScoreMap,
@@ -338,20 +339,11 @@ async function computeHeadToHead(
       }
     };
 
-    const { data: torneos } = await supabase
-      .from("torneo_express")
-      .select("id")
-      .eq("organizador_id", organizadorId);
+    {
+      const { ids: grupoIds } =
+        await listExpressGrupoIdsForOrganizer(organizadorId);
 
-    if (torneos?.length) {
-      const torneoIds = torneos.map((row) => row.id as string);
-      const { data: grupos } = await supabase
-        .from("torneo_express_grupos")
-        .select("id")
-        .in("torneo_id", torneoIds);
-
-      if (grupos?.length) {
-        const grupoIds = grupos.map((row) => row.id as string);
+      if (grupoIds.length) {
         const { data: partidos } = await supabase
           .from("torneo_express_partidos")
           .select(
