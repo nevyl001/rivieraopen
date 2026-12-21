@@ -45,7 +45,6 @@ describe("PlayerAdminService - CRUD Operations", () => {
       category: "Open",
       gender: "Male",
       points: 1500,
-      rank: 0,
       contact: {
         email: "john@example.com",
         phone: "+1234567890",

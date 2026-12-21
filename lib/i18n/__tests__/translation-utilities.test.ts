@@ -7,6 +7,7 @@ import { describe, it, expect, beforeEach, jest } from "@jest/globals";
 import {
   getTranslationByPath,
   getNamespacedTranslation,
+  getTranslations,
   loadTranslations,
   clearTranslationCache,
 } from "../translations";
@@ -21,29 +22,40 @@ import {
 } from "../formatters";
 import { Translations } from "@/lib/types";
 
-// Mock translations for testing
+import common from "@/lib/locales/es/common.json";
+import home from "@/lib/locales/es/home.json";
+
+
+import gallery from "@/lib/locales/es/gallery.json";
+import contact from "@/lib/locales/es/contact.json";
+import seo from "@/lib/locales/es/seo.json";
 const mockTranslations: Translations = {
   common: {
+      ...common,
     navigation: {
+      ...common.navigation,
       home: "Inicio",
       tournaments: "Torneos",
     },
     buttons: {
+      ...common.buttons,
       viewDetails: "Ver Detalles",
       close: "Cerrar",
     },
   },
   home: {
+      ...home,
     hero: {
+      ...home.hero,
       title: "Riviera Open",
       description: "Circuito de pádel {{location}}",
     },
   },
-  tournaments: {},
-  rankings: {},
-  gallery: {},
-  contact: {},
-  seo: {},
+  tournaments: getTranslations("es").tournaments,
+  rankings: getTranslations("es").rankings,
+  gallery,
+  contact,
+  seo,
 };
 
 describe("Translation Utilities", () => {
@@ -94,11 +106,7 @@ describe("Translation Utilities", () => {
     });
 
     it("should handle null/undefined parameters", () => {
-      const result1 = getTranslationByPath(
-        mockTranslations,
-        "common.navigation.home",
-        null as any
-      );
+      const result1 = Reflect.apply(getTranslationByPath, null, [mockTranslations, "common.navigation.home", null]);
       const result2 = getTranslationByPath(
         mockTranslations,
         "common.navigation.home",
@@ -131,7 +139,8 @@ describe("Translation Utilities", () => {
     it("should handle missing namespace gracefully", () => {
       const result = getNamespacedTranslation(
         mockTranslations,
-        "missing" as unknown,
+        // @ts-expect-error Comprobar el caso de un espacio desconocido en tiempo de ejecución.
+        "missing",
         "key"
       );
       expect(result).toBe("missing.key");
@@ -141,7 +150,7 @@ describe("Translation Utilities", () => {
   describe("loadTranslations", () => {
     it("should cache translations after first load", async () => {
       // Mock the dynamic imports
-      const mockImport = jest.fn().mockResolvedValue({ default: {} });
+      const mockImport = jest.fn<() => Promise<{ default: object }>>().mockResolvedValue({ default: {} });
       jest.doMock("@/lib/locales/es/common.json", () => mockImport(), {
         virtual: true,
       });

@@ -10,12 +10,13 @@
 
 import { describe, it, expect } from "@jest/globals";
 import fc from "fast-check";
-import { Translations } from "@/lib/types";
+import seo from "@/lib/locales/es/seo.json";
 
 // Mock SEO translations for testing
-const mockSeoTranslations: Translations = {
+const mockSeoTranslations = {
   seo: {
     titles: {
+      ...seo.titles,
       home: "Riviera Open - Juega como élite",
       tournaments: "Torneos - Riviera Open",
       rankings: "Rankings - Riviera Open",
@@ -26,6 +27,7 @@ const mockSeoTranslations: Translations = {
         "{{tournamentName}} - Detalles del Torneo - Riviera Open",
     },
     descriptions: {
+      ...seo.descriptions,
       home: "Una experiencia exclusiva de pádel dentro y fuera de la cancha.",
       tournaments:
         "Descubre los próximos torneos de pádel en el circuito Riviera Open. Regístrate y compite con jugadores de tu nivel.",
@@ -274,7 +276,7 @@ describe("Property 6: SEO and Metadata Translation", () => {
         const allDescriptions = Object.values(
           seoTranslations?.descriptions || {},
         );
-        const allContent = [...allTitles, ...allDescriptions].join(" ");
+        const allContent = [...allTitles, ...allDescriptions, seoTranslations.openGraph.homeDescription].join(" ");
 
         // Property: Should consistently use "pádel" (Spanish spelling)
         const padelCount = (allContent.match(/pádel/gi) || []).length;

@@ -10,10 +10,10 @@
 
 import { describe, it, expect } from "@jest/globals";
 import fc from "fast-check";
-import { Translations } from "@/lib/types";
+
 
 // Mock translations for testing proper noun preservation
-const mockTranslations: Translations = {
+const mockTranslations = {
   common: {
     labels: {
       email: "Email",
@@ -103,7 +103,7 @@ describe("Property 4: Content Translation with Proper Noun Preservation", () => 
         const content = `${label}: ${playerName}`;
 
         // Get Spanish translation for the label
-        let spanishLabel = label;
+        let spanishLabel: string = label;
         switch (label) {
           case "Email":
             spanishLabel = translations.common?.labels?.email || "Email";
@@ -169,7 +169,7 @@ describe("Property 4: Content Translation with Proper Noun Preservation", () => 
           const content = `${label}: ${clubName}`;
 
           // Get Spanish translation for the label
-          let spanishLabel = label;
+          let spanishLabel: string = label;
           switch (label) {
             case "Location":
               spanishLabel =
@@ -229,7 +229,7 @@ describe("Property 4: Content Translation with Proper Noun Preservation", () => 
           const content = `${label}: ${contactDetail}`;
 
           // Get Spanish translation for the label
-          let spanishLabel = label;
+          let spanishLabel: string = label;
           switch (label) {
             case "Email":
               spanishLabel = translations.contact?.form?.email || "Email";
@@ -306,9 +306,9 @@ describe("Property 4: Content Translation with Proper Noun Preservation", () => 
           } else if (isTranslatableLabel) {
             // Property: Translatable labels should have Spanish equivalents available
             const hasSpanishTranslation =
-              translations.common?.labels?.[content] ||
-              translations.rankings?.labels?.[content] ||
-              translations.contact?.form?.[content];
+              Object.entries(translations.common.labels).find(([key])=>key===content)?.[1] ||
+              Object.entries(translations.rankings.labels).find(([key])=>key===content)?.[1] ||
+              Object.entries(translations.contact.form).find(([key])=>key===content)?.[1];
 
             // At least the translation system should be available
             expect(translations).toBeDefined();

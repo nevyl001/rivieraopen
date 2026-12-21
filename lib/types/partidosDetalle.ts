@@ -2,6 +2,7 @@ export type PartidoDetalleResultado = "win" | "loss" | "draw";
 
 export interface PartidoDetalle {
   id?: string;
+  excludeFromPrediction?: boolean;
   ronda: number;
   fase?: string;
   rival: string;

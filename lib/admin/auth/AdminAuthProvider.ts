@@ -138,7 +138,7 @@ export const adminAuthProvider = new AdminAuthProvider();
 // rejects expired sessions regardless, so this is table/memory hygiene,
 // not a correctness requirement.
 if (typeof setInterval !== "undefined") {
-  setInterval(
+  const cleanupTimer = setInterval(
     () => {
       adminAuthProvider.cleanupExpiredSessions().catch((error) => {
         console.error("AdminAuthProvider: cleanup de sesiones falló:", error);
@@ -146,4 +146,6 @@ if (typeof setInterval !== "undefined") {
     },
     60 * 60 * 1000,
   );
+  // No mantener vivo un proceso de Node solo por el mantenimiento.
+  cleanupTimer.unref?.();
 }

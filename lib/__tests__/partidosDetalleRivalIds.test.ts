@@ -13,7 +13,7 @@ describe("partidosDetalle rival legacy ids", () => {
           rival: "A / B",
           games_favor: 6,
           games_contra: 4,
-          resultado: "win",
+          resultado: "win" as const,
           fecha: "2026-11-11",
           rival_legacy_ids: ["uuid-1", "uuid-2"],
         },

@@ -814,6 +814,7 @@ export async function getPlayerRivals(
       matchesWithDetail: sourceMatches.length,
     };
 
+    rival.predictionRating = options?.playerRating;
     rival.prediction = attachRivalPrediction(rival, options?.playerRating);
     facedRivals.push(rival);
   }

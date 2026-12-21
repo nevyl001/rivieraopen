@@ -1,5 +1,6 @@
 import {
   decidePrediction,
+  excludedOutcome,
   type RivalPrediction,
 } from "@/lib/rivalPrediction";
 import type {
@@ -177,6 +178,7 @@ export function collectRivalMatches(params: {
         score: partido.score,
         won: partido.won,
         isDraw: partido.isDraw,
+        excludeFromPrediction: partido.excludeFromPrediction,
         isWalkover: partido.isWalkover === true,
         clubName: event.sourceClubName ?? null,
       });
@@ -196,7 +198,8 @@ export function collectRivalMatches(params: {
           score: partido.score,
           won: partido.won,
           isDraw: partido.isDraw,
-          isWalkover: partido.isWalkover === true,
+          excludeFromPrediction: partido.excludeFromPrediction,
+        isWalkover: partido.isWalkover === true,
           clubName: event.sourceClubName ?? null,
         });
       }
@@ -227,11 +230,20 @@ export function attachRivalPrediction(
   rival: PlayerRival,
   playerRating: number | null | undefined
 ): RivalPrediction {
+  const unique = new Map<string, RivalMatch>();
+  const excluded = new Set<string>();
+  for (const match of rival.matches ?? rival.sourceMatches ?? []) {
+    if (!match.id || match.excludeFromPrediction || excludedOutcome(match) ||
+        !/[1-9]/.test(match.score) || !/\d+\s*[-:–]\s*\d+/.test(match.score)) {
+      excluded.add(match.id);
+    } else unique.set(match.id, match);
+  }
+  const played = [...unique.values()].filter(match => !excluded.has(match.id));
+  const draws = played.filter(match => match.isDraw).length;
+  const wins = played.filter(match => !match.isDraw && match.won).length;
   return decidePrediction({
-    wins: rival.wins,
-    losses: rival.losses,
-    draws: rival.draws,
-    timesFaced: rival.timesFaced ?? rival.wins + rival.losses + rival.draws,
+    wins, draws, losses: played.length - wins - draws,
+    timesFaced: played.length,
     ratingA: playerRating,
     ratingB: rival.rating ?? null,
   });

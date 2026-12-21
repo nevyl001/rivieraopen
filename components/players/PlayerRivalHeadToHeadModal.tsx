@@ -210,15 +210,13 @@ export function PlayerRivalHeadToHeadModal({
               </p>
             </div>
           )}
-          {prediction?.forming && rival.draws > 0 && rival.wins + rival.losses === 0 && (
+          {prediction?.forming && (
             <div className="mb-4 rounded-lg border border-[#252525] bg-[#141414] p-3">
               <p className="text-[10px] uppercase tracking-[0.14em] text-[#555]">
                 {t("profile.rivals.predictionTitle")}
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-[#999]">
-                {t("profile.rivals.predictionDrawsOnly", {
-                  count: String(rival.draws),
-                })}
+                {t("profile.rivals.predictionForming")}
               </p>
             </div>
           )}

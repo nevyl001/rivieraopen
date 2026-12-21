@@ -8,7 +8,7 @@ import {
   PlayerRival,
   RivalMatch,
 } from "@/lib/types/playerHistory";
-import { collectRivalMatches } from "@/lib/playerRivalConsolidation";
+import { attachRivalPrediction, collectRivalMatches } from "@/lib/playerRivalConsolidation";
 import { narrativeFromRival } from "@/lib/rivalNarrative";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import { PlayerRivalHeadToHeadModal } from "@/components/players/PlayerRivalHeadToHeadModal";
@@ -108,7 +108,11 @@ export function PlayerRivalsSection({
         : undefined,
     });
     const matches = mergeMatchLists(rival.sourceMatches, historyMatches);
-    setActiveRival({ ...rival, matches });
+    const prediction = attachRivalPrediction(
+      { ...rival, matches: [...(rival.sourceMatches ?? []), ...historyMatches] },
+      rival.predictionRating
+    );
+    setActiveRival({ ...rival, matches, prediction });
   }
 
   const query = normalizeSearch(search);

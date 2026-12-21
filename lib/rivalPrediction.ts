@@ -1,7 +1,7 @@
 export type RivalPredictionSource = "h2h" | "elo" | "blended";
 
 export interface RivalPrediction {
-  /** true solo cuando no hay resultados decididos para estimar. */
+  /** Requiere tres partidos jugados, al menos uno decisivo. */
   forming: boolean;
   /** 0–100 probabilidad de ganar el próximo cruce (si forming === false). */
   winProbabilityPercent?: number;
@@ -57,11 +57,11 @@ export function decidePrediction(params: {
   const elo = hasRatings ? expectWinProbability(ratingA, ratingB) : NaN;
   const hasElo = Number.isFinite(elo);
 
-  if (h2h == null && !hasElo) {
+  if (h2h == null || timesFaced < 3 || decided + draws < 3) {
     return {
       forming: true,
       explanationKey:
-        draws > 0
+        draws > 0 && decided === 0
           ? "profile.rivals.predictionDrawsOnly"
           : "profile.rivals.predictionForming",
       headlineKey: "profile.rivals.predictionTitle",
@@ -71,17 +71,15 @@ export function decidePrediction(params: {
   let probability: number;
   let source: RivalPredictionSource;
 
-  if (h2h != null && hasElo && timesFaced >= 3) {
+  if (hasElo) {
     // Más peso al cara a cara cuando ya hay historia.
     const h2hWeight = Math.min(0.75, 0.45 + decided * 0.05);
     probability = h2hWeight * h2h + (1 - h2hWeight) * elo;
     source = "blended";
-  } else if (h2h != null) {
+  } else {
     probability = h2h;
     source = "h2h";
-  } else {
-    probability = elo;
-    source = "elo";
+
   }
 
   const winProbabilityPercent = Math.max(
@@ -100,8 +98,7 @@ export function decidePrediction(params: {
   let explanationKey = "profile.rivals.predictionFromH2H";
   if (source === "blended") {
     explanationKey = "profile.rivals.predictionBlended";
-  } else if (source === "elo") {
-    explanationKey = "profile.rivals.predictionFromElo";
+
   } else if (decided === 1) {
     explanationKey = "profile.rivals.predictionFromH2HOne";
   }
@@ -115,4 +112,13 @@ export function decidePrediction(params: {
     explanationKey,
     headlineKey,
   };
+}
+
+/** Los resultados del historial se conservan. Solo se filtra la muestra. */
+export function excludedOutcome(row: object): boolean {
+  const data = row as Record<string, unknown>;
+  return ["isWalkover","is_walkover","walkover","wo","is_cancelled","cancelado","is_administrative","administrativo","administrative"].some(key => data[key] === true) ||
+    /\b(?:w[. /-]*o|walk[ -]?over|cancel\w*|admin\w*|pending|pendiente|anulado|forfeit|default|bye|no show)\b/i.test(
+      [data.status,data.estado,data.resultado,data.outcome,data.score,data.round,data.fase,data.result_type].join(" ")
+    );
 }

@@ -1,3 +1,4 @@
+import { excludedOutcome } from "@/lib/rivalPrediction";
 import {
   labelRetaRonda,
   labelRetaRondasForPartidos,
@@ -46,6 +47,7 @@ export function extractPartidosDetalle(
   return raw
     .map((row) => ({
       id: typeof row.id === "string" ? row.id : undefined,
+      excludeFromPrediction: excludedOutcome(row) || row.excludeFromPrediction,
       ronda: Number(row.ronda ?? 0),
       fase: typeof row.fase === "string" ? row.fase.trim() : undefined,
       rival: String(row.rival ?? "Rival").trim() || "Rival",
@@ -133,6 +135,7 @@ export function partidosDetalleToPlayerHistory(
 
   return sorted.map((row, index) => ({
     id: row.id ?? `detalle-${row.ronda}-${index}`,
+    excludeFromPrediction: row.excludeFromPrediction,
     round: labels[index],
     opponentLabel: row.rival,
     score: `${row.games_favor}-${row.games_contra}`,

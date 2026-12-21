@@ -1,3 +1,4 @@
+import { excludedOutcome } from "@/lib/rivalPrediction";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import type { RivalMatch } from "@/lib/types/playerHistory";
 import type { H2HRecord } from "@/lib/playerRivalConsolidation";
@@ -180,6 +181,7 @@ export async function collectSourceRivalMatches(
       date: matchDate,
       round: sourceRow.round,
       score: sourceRow.score,
+      excludeFromPrediction: excludedOutcome(row) || !["win","loss","draw"].includes(outcomeRaw),
       won: outcome === "win",
       isDraw: outcome === "draw",
       clubName: sourceRow.clubName,
