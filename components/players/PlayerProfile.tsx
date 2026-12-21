@@ -1,5 +1,7 @@
 "use client";
 
+import { historyCalendarDay } from "@/lib/playerHistoryGrouping";
+
 import { PlayerSeasonRatingRow } from "./PlayerSeasonRatingRow";
 import { RivieraCardEntry } from "./RivieraCardEntry";
 import { useCallback, useState } from "react";
@@ -232,7 +234,7 @@ export function PlayerProfile({ player }: PlayerProfileProps) {
 
   const club = passport?.registrationClubName;
   const debut = passport?.debutDate
-    ? formatShortDate(passport.debutDate)
+    ? formatShortDate(historyCalendarDay(passport.debutDate) ?? passport.debutDate)
     : passport?.debutSeason;
   return (
     <>

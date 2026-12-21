@@ -1,5 +1,7 @@
 "use client";
 
+import { historyCalendarDay } from "@/lib/playerHistoryGrouping";
+
 import { Award } from "lucide-react";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import type { PlayerAchievement } from "@/lib/types/playerPassport";
@@ -49,7 +51,7 @@ export function PlayerAchievementsSection({
               )}
               {achievement.date && (
                 <p className="mt-0.5 text-[11px] text-[#555] lg:mt-1 lg:text-xs">
-                  {formatShortDate(achievement.date)}
+                  {formatShortDate(historyCalendarDay(achievement.date) ?? achievement.date)}
                 </p>
               )}
             </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { historyCalendarDay } from "@/lib/playerHistoryGrouping";
+
 import { useId, useMemo, useRef } from "react";
 import type { RatingHistorialEntry } from "@/lib/types/player";
 import {
@@ -57,14 +59,13 @@ function badgeAccent(badge: string): {
 }
 
 function formatFechaCorta(iso: string): string {
-  try {
-    return new Date(iso).toLocaleDateString("es-MX", {
-      day: "numeric",
-      month: "short",
-    });
-  } catch {
-    return iso;
-  }
+  const day = historyCalendarDay(iso);
+  if (!day) return iso;
+  return new Date(day + "T12:00:00Z").toLocaleDateString("es-MX", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+  });
 }
 
 interface RatingNivelProps {
