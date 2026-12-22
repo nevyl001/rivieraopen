@@ -112,15 +112,28 @@ export async function fetchPublicRivieraIdsByJugadorIds(
   const map = new Map<string, string>();
   if (!jugadorIds.length) return map;
 
-  const entries = await Promise.all(
-    jugadorIds.map(async (jugadorId) => {
-      const rivieraId = await getPublicRivieraIdForJugador(jugadorId);
-      return rivieraId ? ([jugadorId, rivieraId] as const) : null;
-    })
-  );
-
-  for (const entry of entries) {
-    if (entry) map.set(entry[0], entry[1]);
+  const supabase = getSupabaseClient();
+  if (!supabase) return map;
+  const ids = [...new Set(jugadorIds)];
+  for (let start = 0; start < ids.length; start += 100) {
+    const batch = ids.slice(start, start + 100);
+    const { data, error } = await supabase.rpc("get_public_riviera_ids_for_jugadores", {
+      p_jugador_ids: batch,
+    });
+    if (error) {
+      // Compatibility only for a database without the batch RPC.
+      if (error.code === "PGRST202" || error.code === "42883") {
+        for (const id of batch) {
+          const value = await getPublicRivieraIdForJugador(id);
+          if (value) map.set(id, value);
+        }
+      }
+      continue;
+    }
+    for (const row of data ?? []) {
+      const id = normalizeRivieraId(row.riviera_id);
+      if (id && batch.includes(row.jugador_id)) map.set(row.jugador_id, id);
+    }
   }
 
   return map;
