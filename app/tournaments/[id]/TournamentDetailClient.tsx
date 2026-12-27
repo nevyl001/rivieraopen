@@ -36,6 +36,20 @@ export function TournamentDetailClient({
     null,
   );
 
+  const handlePreviousPhoto = React.useCallback(() => {
+    if (selectedPhotoIndex === null) return;
+    setSelectedPhotoIndex((prev) =>
+      prev === 0 ? tournament.photos.length - 1 : prev! - 1,
+    );
+  }, [selectedPhotoIndex, tournament.photos.length]);
+
+  const handleNextPhoto = React.useCallback(() => {
+    if (selectedPhotoIndex === null) return;
+    setSelectedPhotoIndex((prev) =>
+      prev === tournament.photos.length - 1 ? 0 : prev! + 1,
+    );
+  }, [selectedPhotoIndex, tournament.photos.length]);
+
   // Handle keyboard navigation for modal
   React.useEffect(() => {
     if (selectedPhotoIndex === null) return;
@@ -48,7 +62,7 @@ export function TournamentDetailClient({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedPhotoIndex]);
+  }, [selectedPhotoIndex, handlePreviousPhoto, handleNextPhoto]);
 
   // Prevent body scroll when modal is open
   React.useEffect(() => {
@@ -61,20 +75,6 @@ export function TournamentDetailClient({
       document.body.style.overflow = "unset";
     };
   }, [selectedPhotoIndex]);
-
-  const handlePreviousPhoto = () => {
-    if (selectedPhotoIndex === null) return;
-    setSelectedPhotoIndex((prev) =>
-      prev === 0 ? tournament.photos.length - 1 : prev! - 1,
-    );
-  };
-
-  const handleNextPhoto = () => {
-    if (selectedPhotoIndex === null) return;
-    setSelectedPhotoIndex((prev) =>
-      prev === tournament.photos.length - 1 ? 0 : prev! + 1,
-    );
-  };
 
   const getStatusVariant = (
     status: "upcoming" | "in-progress" | "completed",
@@ -317,7 +317,7 @@ export function TournamentDetailClient({
         )}
 
         {/* Photo Gallery */}
-        {tournament.status === "completed" && tournament.photos.length > 0 && (
+        {tournament.photos.length > 0 && (
           <Card>
             <h2 className="font-heading text-2xl font-semibold text-black mb-6">
               Galería de Fotos
@@ -377,7 +377,9 @@ export function TournamentDetailClient({
               {/* Photo */}
               <div className="flex-1 flex items-center justify-center mb-4">
                 <div className="relative w-full max-w-4xl aspect-video rounded-lg overflow-hidden">
-                  <img
+                  <Image
+                    fill
+                    unoptimized
                     src={tournament.photos[selectedPhotoIndex]}
                     alt={`${tournament.name} - Foto ${selectedPhotoIndex + 1}`}
                     className="w-full h-full object-cover"

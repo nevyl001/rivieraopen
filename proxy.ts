@@ -1,13 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
-
-// Never forward administrative POST bodies, cookies or query strings.
 export function proxy(request: NextRequest) {
-  const path = request.nextUrl.pathname;
-  if ((path === "/admin" || path.startsWith("/admin/")) &&
-      (request.method === "GET" || request.method === "HEAD")) {
-    return NextResponse.redirect("https://appriviera.rivieraopen.com/admin-login", 307);
+  if (request.nextUrl.pathname === "/admin") {
+    const response = NextResponse.next();
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    response.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
+    return response;
   }
-  return new NextResponse(null, { status: 410, headers: { "Cache-Control": "no-store" } });
+  return new NextResponse(null, {
+    status: 410,
+    headers: { "Cache-Control": "no-store" },
+  });
 }
-
 export const config = { matcher: ["/admin/:path*", "/api/admin/:path*"] };

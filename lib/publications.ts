@@ -1,32 +1,58 @@
 import "server-only";
 import { cache } from "react";
-import type { Sponsor } from "./types/sponsor";
-import type { Tournament } from "./types/tournament";
-import { sanitizeSupabaseFetch } from "./supabaseApiKey";
+import { unstable_cache } from "next/cache";
+import { v2 as cloudinary } from "cloudinary";
+import { originals, catalogSchema } from "./nationalCatalog";
 
-type Catalog = { tournaments: Tournament[]; sponsors: Sponsor[] };
+const asset = "rivieraopen/nacional/catalogo-v1.json";
+export function media() {
+  const {
+    CLOUDINARY_CLOUD_NAME: cloud_name,
+    CLOUDINARY_API_KEY: api_key,
+    CLOUDINARY_API_SECRET: api_secret,
+  } = process.env;
+  if (!cloud_name || !api_key || !api_secret)
+    throw new Error("Almacenamiento no configurado");
+  cloudinary.config({ cloud_name, api_key, api_secret, secure: true });
+  return cloudinary;
+}
 
-// React cache only deduplicates reads within one render (metadata + page).
-export const getPublications = cache(async (): Promise<Catalog> => {
-  const empty: Catalog = { tournaments: [], sponsors: [] };
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-  if (!url || !key) return empty;
+// Use the current version for editing. A storage failure must never overwrite the catalog.
+export async function readCatalog() {
+  const cloud = media();
+  let url: string;
   try {
-    const response = await sanitizeSupabaseFetch(key)(
-      new URL("/rest/v1/rpc/riviera_web_catalog", url),
-      {
-        method: "POST", cache: "no-store", redirect: "error",
-        headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-        body: "{}", signal: AbortSignal.timeout(5000),
-      },
-    );
-    if (!response.ok) throw new Error("Catalog unavailable");
-    const data = await response.json();
-    if (!Array.isArray(data?.sponsors) || !Array.isArray(data?.tournaments)) throw new Error("Invalid catalog");
-    return {tournaments:data.tournaments,sponsors:data.sponsors};
+    const file = await cloud.api.resource(asset, {
+      resource_type: "raw",
+      type: "upload",
+      timeout: 5000,
+    });
+    url = file.secure_url;
+  } catch (err) {
+    if ((err as { error?: { http_code?: number } })?.error?.http_code === 404)
+      return originals;
+    throw err;
+  }
+  if (new URL(url).origin !== "https://res.cloudinary.com")
+    throw new Error("Origen inválido");
+  const result = await fetch(url, {
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!result.ok) throw new Error("Catálogo no disponible");
+  return catalogSchema.parse(await result.json());
+}
+export const catalogAsset = asset;
+const current = unstable_cache(readCatalog, ["national-site-catalog-v1"], {
+  revalidate: 300,
+  tags: ["national-site-catalog"],
+});
+export const getPublications = cache(async () => {
+  if (!process.env.NATIONAL_CATALOG_HASH) return originals;
+  try {
+    return await current();
   } catch {
-    console.error("No fue posible leer las publicaciones autorizadas.");
-    return empty;
+    return originals;
   }
 });
