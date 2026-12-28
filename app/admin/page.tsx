@@ -1,13 +1,24 @@
 "use client";
-import { useState, useRef, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import type { NationalCatalog } from "@/lib/nationalCatalog";
+import {
+  LockKeyhole,
+  ArrowUpRight,
+  LogOut,
+  Plus,
+  Pencil,
+  ChevronLeft,
+  Trophy,
+  Handshake,
+} from "lucide-react";
+import Image from "next/image";
+import "./catalog.css";
 import { manage } from "./actions";
 
 type Kind = keyof NationalCatalog;
 type Selection = { kind: Kind; id: string };
 const blank = "__new__";
 export default function Admin() {
-  const secret = useRef("");
   const [catalog, setCatalog] = useState<NationalCatalog>();
   const [revision, setRevision] = useState("");
   const [message, setMessage] = useState("");
@@ -24,8 +35,12 @@ export default function Admin() {
     setBusy(true);
     setMessage("");
     try {
-      if (!catalog) secret.current = value("password");
-      else if (selection) {
+      const password = value("password");
+      form.delete("password");
+      (
+        event.currentTarget.elements.namedItem("password") as HTMLInputElement
+      ).value = "";
+      if (catalog && selection) {
         const { kind } = selection;
         const id = item?.id ?? crypto.randomUUID();
         const next = structuredClone(catalog);
@@ -66,15 +81,13 @@ export default function Admin() {
             genre: value("genre") as Row["genre"],
             registrationOpen: value("open") === "on",
             photos: previous?.photos ?? [],
-            categories: form
-              .getAll("category")
-              .map((c) => ({
-                id:
-                  previous?.categories.find((row) => row.category === c)?.id ??
-                  id + "-" + c,
-                tournamentId: id,
-                category: c as Row["categories"][number]["category"],
-              })),
+            categories: form.getAll("category").map((c) => ({
+              id:
+                previous?.categories.find((row) => row.category === c)?.id ??
+                id + "-" + c,
+              tournamentId: id,
+              category: c as Row["categories"][number]["category"],
+            })),
           };
           next.tournaments = remove
             ? next.tournaments.filter((t) => t.id !== id)
@@ -88,7 +101,7 @@ export default function Admin() {
         form.set("kind", kind);
         form.set("id", id);
       }
-      const result = await manage(secret.current, catalog ? form : undefined);
+      const result = await manage(password, catalog ? form : undefined);
       if (!result.catalog) {
         setMessage(result.error ?? "No se pudo publicar.");
         return;
@@ -106,76 +119,131 @@ export default function Admin() {
     }
   }
   const tournament = item && "club" in item ? item : undefined;
+  const edit = (kind: Kind, id: string) => {
+    setMessage("");
+    select({ kind, id });
+    window.scrollTo(0, 0);
+  };
+  const passwordField = (
+    <label className="nc-password">
+      {catalog ? "Confirma tu clave para publicar" : "Clave de administración"}
+      <input
+        required
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        placeholder="Escribe tu clave"
+      />
+    </label>
+  );
   return (
-    <section className="mx-auto max-w-2xl px-5 pt-36 pb-24 text-white">
-      <h1 className="text-3xl font-bold">Sitio oficial</h1>
-      <p className="my-4 text-zinc-300">
-        Torneos y patrocinadores · Riviera Open
-      </p>
-      {!catalog ? (
-        <form onSubmit={submit}>
-          <label>
-            Clave de administración
-            <input
-              required
-              className="my-3 block w-full rounded border border-zinc-600 p-3"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-            />
-          </label>
-          <button
-            disabled={busy}
-            className="rounded bg-white px-5 py-3 text-black"
-          >
-            Entrar
-          </button>
-        </form>
-      ) : (
-        <>
-          <button
-            className="underline"
-            disabled={busy}
-            onClick={() => {
-              secret.current = "";
-              setCatalog(undefined);
-              select(undefined);
-              setMessage("");
-            }}
-          >
-            Salir
-          </button>
-          {!selection ? (
-            (["tournaments", "sponsors"] as const).map((kind) => (
-              <section className="my-8" key={kind}>
-                <h2 className="mb-3 text-xl font-bold">
-                  {kind === "sponsors" ? "Patrocinadores" : "Torneos"}
-                </h2>
-                {catalog[kind].map((row) => (
-                  <button
-                    key={row.id}
-                    className="block w-full border-t border-zinc-700 py-4 text-left"
-                    onClick={() => select({ kind, id: row.id })}
-                  >
-                    {row.name} {"club" in row ? "· " + row.club : ""}{" "}
-                    <span className="text-zinc-400">· Editar</span>
-                  </button>
-                ))}
-                <button
-                  className="rounded border px-4 py-2"
-                  onClick={() => select({ kind, id: blank })}
-                >
-                  {kind === "sponsors"
-                    ? "+ Nuevo patrocinador"
-                    : "+ Nuevo torneo"}
-                </button>
-              </section>
-            ))
-          ) : (
-            <form
-              onSubmit={submit}
-              className="mt-6 grid gap-4 [&_input:not([type=checkbox])]:block [&_input:not([type=checkbox])]:w-full [&_input]:rounded [&_input]:border [&_input]:border-zinc-600 [&_input]:p-2 [&_select]:bg-zinc-900 [&_select]:p-2"
+    <section className="nc">
+      <div className={"nc-wrap" + (!catalog ? " nc-login" : "")}>
+        <header>
+          <span className="nc-over">
+            <LockKeyhole size={14} /> Riviera Open · Administración
+          </span>
+          {catalog && (
+            <button
+              className="nc-ghost"
+              disabled={busy}
+              onClick={() => {
+                setCatalog(undefined);
+                select(undefined);
+                setMessage("");
+              }}
             >
+              <LogOut size={15} /> Salir
+            </button>
+          )}
+        </header>
+        {!catalog ? (
+          <form method="post" onSubmit={submit} className="nc-box">
+            <h1>Sitio oficial</h1>
+            <p>Gestiona los torneos y patrocinadores de Riviera Open.</p>
+            {passwordField}
+            <button disabled={busy} className="nc-main">
+              Entrar <ArrowUpRight size={17} />
+            </button>
+          </form>
+        ) : !selection ? (
+          <>
+            <h1>Sitio oficial</h1>
+            <p>Publicaciones de rivieraopen.com</p>
+            <div className="nc-grid">
+              {(["tournaments", "sponsors"] as const).map((kind) => {
+                const isCup = kind === "tournaments";
+                return (
+                  <article className="nc-box" key={kind}>
+                    <h2>
+                      {isCup ? <Trophy /> : <Handshake />}
+                      {isCup ? "Torneos" : "Patrocinadores"}
+                      <span>{catalog[kind].length}</span>
+                    </h2>
+                    {catalog[kind].map((row) => (
+                      <button
+                        className="nc-row"
+                        key={row.id}
+                        onClick={() => edit(kind, row.id)}
+                      >
+                        {"club" in row ? (
+                          <span className="nc-date">
+                            {row.date.slice(-2)}
+                            <small>
+                              {new Date(row.date + "T12:00:00Z").toLocaleString(
+                                "es-MX",
+                                { month: "short", timeZone: "UTC" },
+                              )}
+                            </small>
+                          </span>
+                        ) : (
+                          <Image
+                            src={row.logo}
+                            alt=""
+                            unoptimized
+                            width={58}
+                            height={58}
+                          />
+                        )}
+                        <span>
+                          <strong>{row.name}</strong>
+                          <small>
+                            {"club" in row
+                              ? row.club + " · " + row.date.slice(0, 4)
+                              : new URL(row.website).hostname}
+                          </small>
+                        </span>
+                        <Pencil aria-label="Editar" size={16} />
+                      </button>
+                    ))}
+                    <button
+                      className="nc-main"
+                      onClick={() => edit(kind, blank)}
+                    >
+                      <Plus size={17} />
+                      {isCup ? "Nuevo torneo" : "Nuevo patrocinador"}
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <>
+            <button
+              disabled={busy}
+              className="nc-ghost"
+              onClick={() => {
+                select(undefined);
+                setMessage("");
+              }}
+            >
+              <ChevronLeft size={16} /> Volver al catálogo
+            </button>
+            <h1>
+              {item ? "Editar" : "Nuevo"} {sponsor ? "patrocinador" : "torneo"}
+            </h1>
+            <form method="post" onSubmit={submit} className="nc-box nc-edit">
               <label>
                 Nombre
                 <input required name="name" defaultValue={item?.name} />
@@ -276,35 +344,35 @@ export default function Admin() {
                   accept="image/png,image/jpeg,image/webp"
                 />
               </label>
+
               {item && (
                 <label>
                   <input type="checkbox" name="remove" /> Retirar esta ficha al
                   publicar
                 </label>
               )}
-              <button
-                disabled={busy}
-                className="rounded bg-white p-3 text-black"
-              >
-                Publicar cambios
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  select(undefined);
-                  setMessage("");
-                }}
-              >
-                Cancelar
-              </button>
+              {passwordField}
+              <div className="nc-actions">
+                <button
+                  className="nc-ghost"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    select(undefined);
+                    setMessage("");
+                  }}
+                >
+                  Cancelar
+                </button>
+                <button disabled={busy} className="nc-main">
+                  Publicar cambios
+                </button>
+              </div>
             </form>
-          )}
-        </>
-      )}
-      <p role="status" className="my-4">
-        {busy ? "Procesando…" : message}
-      </p>
+          </>
+        )}
+        <p role="status">{busy ? "Procesando…" : message}</p>
+      </div>
     </section>
   );
 }
