@@ -4,9 +4,15 @@
  */
 
 import { describe, it, expect, beforeEach, jest } from "@jest/globals";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
+import { render, screen, fireEvent } from "@testing-library/react";
+import "@testing-library/jest-dom/jest-globals";
 import React from "react";
+import { loadTranslations, getTranslationByPath as lookup } from "../translations";
+
+// Los casos de integración también proporcionan diccionarios parciales o ausentes.
+function getTranslationByPath(dict: object | null | undefined, key: string, params?: Record<string,string>): string {
+  return Reflect.apply(lookup, null, [dict, key, params]);
+}
 
 describe("Integration Tests - Localized Components", () => {
   beforeEach(() => {
@@ -15,21 +21,14 @@ describe("Integration Tests - Localized Components", () => {
 
   describe("Translation System Integration", () => {
     it("should load and use Spanish translations correctly", async () => {
-      const {
-        loadTranslations,
-        getTranslationByPath,
-      } = require("../translations");
+
 
       // Test loading translations
-      try {
         const translations = await loadTranslations("es");
         expect(translations).toBeDefined();
         expect(translations.common).toBeDefined();
         expect(translations.home).toBeDefined();
-      } catch (error) {
-        // Expected in test environment - just verify the function exists
-        expect(loadTranslations).toBeDefined();
-      }
+
 
       // Test translation resolution
       const mockTranslations = {
@@ -53,7 +52,7 @@ describe("Integration Tests - Localized Components", () => {
     });
 
     it("should handle missing translations with fallback", () => {
-      const { getTranslationByPath } = require("../translations");
+
 
       const mockTranslations = {
         common: {
@@ -73,7 +72,7 @@ describe("Integration Tests - Localized Components", () => {
     });
 
     it("should interpolate parameters in translations", () => {
-      const { getTranslationByPath } = require("../translations");
+
 
       const mockTranslations = {
         seo: {
@@ -99,7 +98,7 @@ describe("Integration Tests - Localized Components", () => {
         formatDate,
         formatShortDate,
         formatTournamentDate,
-      } = require("../formatters");
+      } = jest.requireActual<typeof import("../formatters")>("../formatters");
       const testDate = new Date("2024-03-15T14:30:00Z");
 
       const formatted = formatDate(testDate, "es");
@@ -117,7 +116,7 @@ describe("Integration Tests - Localized Components", () => {
     });
 
     it("should format numbers with Spanish conventions", () => {
-      const { formatNumber, formatCurrency } = require("../formatters");
+      const { formatNumber, formatCurrency } = jest.requireActual<typeof import("../formatters")>("../formatters");
 
       const numberResult = formatNumber(1234.56, "es");
       const currencyResult = formatCurrency(123.45, "es", "USD");
@@ -128,7 +127,7 @@ describe("Integration Tests - Localized Components", () => {
     });
 
     it("should format relative time in Spanish", () => {
-      const { formatRelativeTime } = require("../formatters");
+      const { formatRelativeTime } = jest.requireActual<typeof import("../formatters")>("../formatters");
       const baseDate = new Date("2024-03-15T12:00:00Z");
       const pastDate = new Date("2024-03-13T12:00:00Z");
       const futureDate = new Date("2024-03-17T12:00:00Z");
@@ -156,7 +155,7 @@ describe("Integration Tests - Localized Components", () => {
           },
         };
 
-        const { getTranslationByPath } = require("../translations");
+
 
         return (
           <div>
@@ -198,7 +197,7 @@ describe("Integration Tests - Localized Components", () => {
           },
         };
 
-        const { getTranslationByPath } = require("../translations");
+
 
         const handleSubmit = (e: React.FormEvent) => {
           e.preventDefault();
@@ -290,8 +289,8 @@ describe("Integration Tests - Localized Components", () => {
           },
         };
 
-        const { getTranslationByPath } = require("../translations");
-        const { formatShortDate } = require("../formatters");
+
+        const { formatShortDate } = jest.requireActual<typeof import("../formatters")>("../formatters");
 
         const tournament = {
           name: "Torneo de Primavera",
@@ -346,16 +345,16 @@ describe("Integration Tests - Localized Components", () => {
 
   describe("Error Handling Integration", () => {
     it("should handle translation errors gracefully", () => {
-      const { getTranslationByPath } = require("../translations");
+
 
       // Test with null translations
       expect(() => {
-        getTranslationByPath(null as any, "some.key");
+        getTranslationByPath(null, "some.key");
       }).not.toThrow();
 
       // Test with undefined translations
       expect(() => {
-        getTranslationByPath(undefined as any, "some.key");
+        getTranslationByPath(undefined, "some.key");
       }).not.toThrow();
 
       // Test with malformed key
@@ -365,7 +364,7 @@ describe("Integration Tests - Localized Components", () => {
     });
 
     it("should handle formatter errors gracefully", () => {
-      const { formatDate, formatNumber } = require("../formatters");
+      const { formatDate, formatNumber } = jest.requireActual<typeof import("../formatters")>("../formatters");
 
       // Test with invalid date
       const invalidDateResult = formatDate(new Date("invalid"), "es");
@@ -385,7 +384,7 @@ describe("Integration Tests - Localized Components", () => {
 
   describe("Performance and Caching", () => {
     it("should cache translation results", () => {
-      const { getTranslationByPath } = require("../translations");
+
 
       const mockTranslations = {
         common: {
@@ -417,7 +416,7 @@ describe("Integration Tests - Localized Components", () => {
     });
 
     it("should handle concurrent translation requests", async () => {
-      const { getTranslationByPath } = require("../translations");
+
 
       const mockTranslations = {
         common: {

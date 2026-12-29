@@ -15,6 +15,7 @@ export interface PlayerHistoryMatch {
   won: boolean;
   isDraw?: boolean;
   isWalkover?: boolean;
+  excludeFromPrediction?: boolean;
   sortDate: string;
   rivalLegacyIds?: string[];
   partnerLegacyIds?: string[];
@@ -30,6 +31,7 @@ export interface RivalMatch {
   won: boolean;
   isDraw?: boolean;
   isWalkover?: boolean;
+  excludeFromPrediction?: boolean;
   clubName?: string | null;
   partnerLabel?: string | null;
 }
@@ -77,6 +79,7 @@ export interface PlayerRival {
   rivieraId?: string | null;
   matches?: RivalMatch[];
   prediction?: RivalPrediction;
+  predictionRating?: number | null;
   /** Rating público del rival (solo predicción). */
   rating?: number | null;
   /** Perfiles locales fusionados (misma official_player_key). */

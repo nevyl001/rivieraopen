@@ -9,13 +9,14 @@ import fc from "fast-check";
 import {
   getTranslationByPath,
   getNamespacedTranslation,
-  loadTranslations,
   clearTranslationCache,
 } from "../translations";
 import { Translations } from "@/lib/types";
 
 // Mock translations for testing
-const mockTranslations: Translations = {
+import home from "@/lib/locales/es/home.json";
+import contact from "@/lib/locales/es/contact.json";
+const mockTranslations = {
   common: {
     navigation: {
       home: "Inicio",
@@ -71,6 +72,7 @@ const mockTranslations: Translations = {
       },
     },
     sections: {
+      ...home.sections,
       upcomingTournaments: "Próximos Torneos",
       upcomingTournamentsDescription:
         "Regístrate ahora para nuestros próximos torneos.",
@@ -190,6 +192,7 @@ const mockTranslations: Translations = {
     },
   },
   contact: {
+    ...contact,
     form: {
       contactUs: "Contáctanos",
       getInTouch: "Ponte en Contacto",
@@ -434,11 +437,7 @@ describe("Translation Fallback Behavior", () => {
           ),
         }),
         (params) => {
-          const result = getTranslationByPath(
-            mockTranslations,
-            "seo.titles.playerProfile",
-            params as any,
-          );
+          const result = Reflect.apply(getTranslationByPath, null, [mockTranslations, "seo.titles.playerProfile", params]);
 
           // Should handle invalid parameters without crashing
           expect(typeof result).toBe("string");

@@ -74,12 +74,13 @@ describe("MockTournamentRepository - Property Tests", () => {
         fc.asyncProperty(
           fc.record({
             name: fc.string({ minLength: 1, maxLength: 200 }),
-            date: fc.date().map((d) => d.toISOString().split("T")[0]),
+            date: fc.date({noInvalidDate:true}).map((d) => d.toISOString().split("T")[0]),
             club: fc.string({ minLength: 1, maxLength: 200 }),
             location: fc.string({ minLength: 1, maxLength: 200 }),
             genre: fc.constantFrom<TournamentGenre>("Open", "Women"),
             categories: fc.array(
               fc.record({
+                id: fc.uuid(), tournamentId: fc.uuid(),
                 category: fc.constantFrom<Category>(
                   "Open",
                   "1",

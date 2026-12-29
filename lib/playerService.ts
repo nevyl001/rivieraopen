@@ -1,7 +1,6 @@
 import { cache } from "react";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import {
-  Category,
   Gender,
   PlayerProfileDetail,
   PlayerStatsSummary,
@@ -510,6 +509,25 @@ export const getJugadorPublico = cache(async function getJugadorPublico(
       historial: officialProfile.historial,
     });
 
+    // Only publish positions returned by the existing public club ranking.
+    const clubRanks = (await Promise.all(Array.from(new Set(organizerIds.filter(Boolean)), async (club) => {
+      try {
+        const { data: visible } = await supabase.rpc("is_organizador_ranking_publico", { p_org_id: club });
+        if (visible !== true) return null;
+        const { data } = await supabase.rpc("riviera_ranking_posicion_jugador_por_organizador", {
+          p_organizador_id: club, p_jugador_id: row.id,
+          p_categoria: row.categoria || "open", p_genero: row.genero === "F" ? "F" : "M",
+        });
+        const position = Number(data?.[0]?.posicion);
+        if (!Number.isInteger(position) || position <= 0) return null;
+        const name = organizerNames.get(club) ||
+          (await supabase.rpc("get_organizador_display_name", { p_organizador_id: club })).data;
+        return typeof name === "string" && name.trim() ? { club, name, position } : null;
+      } catch {
+        return null;
+      }
+    }))).filter(r => r !== null);
+
     const passport = {
       ...passportBase,
       registrationClubName,
@@ -563,6 +581,7 @@ export const getJugadorPublico = cache(async function getJugadorPublico(
       passportHistoryEvents,
       rivals,
       passport,
+      clubRanks,
       careerSummary,
       partners,
       achievements,

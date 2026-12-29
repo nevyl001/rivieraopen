@@ -32,22 +32,29 @@ function matchesGenderFilter(genero: string | null, filter: Gender): boolean {
 
 export async function listGlobalSitioOficialRankingRows(
   dbCategory: string,
-  gender: Gender
+  gender: Gender,
+  projection: "player" | "position" | "sitemap" = "player",
+  limit?: number
 ): Promise<SitioOficialJugadorRow[]> {
   const supabase = getSupabaseClient();
   if (!supabase) return [];
 
   const generoParam = gender === "Female" ? "F" : "M";
-  const { data, error } = await supabase.rpc(
+  const columns = projection === "sitemap" ? "id,genero"
+    : projection === "position" ? "id,genero,puntos_totales"
+    : "id,nombre,foto_url,categoria,genero,puntos_totales";
+  const query = supabase.rpc(
     "riviera_ranking_sitio_oficial_global",
     {
       p_categoria: dbCategory,
       p_genero: generoParam,
     }
-  );
+  ).select(columns);
+  // The global RPC already orders by points DESC NULLS LAST, then name.
+  const { data, error } = await (limit ? query.limit(limit) : query);
 
   if (!error && data?.length) {
-    return (data as SitioOficialJugadorRow[]).filter((row) =>
+    return (data as unknown as SitioOficialJugadorRow[]).filter((row) =>
       matchesGenderFilter(row.genero, gender)
     );
   }
@@ -61,9 +68,7 @@ export async function listGlobalSitioOficialRankingRows(
 
   const { data: viewData, error: viewError } = await supabase
     .from(OFFICIAL_RANKING_VIEW)
-    .select(
-      "id, organizador_id, nombre, slug, foto_url, categoria, genero, pais_codigo, club, puntos_totales, total_partidos, victorias"
-    )
+    .select(columns)
     .eq("categoria", dbCategory);
 
   if (viewError) {
@@ -71,7 +76,7 @@ export async function listGlobalSitioOficialRankingRows(
     return [];
   }
 
-  return ((viewData ?? []) as SitioOficialJugadorRow[]).filter((row) =>
+  return ((viewData ?? []) as unknown as SitioOficialJugadorRow[]).filter((row) =>
     matchesGenderFilter(row.genero, gender)
   );
 }
@@ -91,7 +96,7 @@ export async function getGlobalSitioOficialRankingPosicion(
   if (!dbCategory?.trim() || !jugadorId?.trim()) return 0;
 
   const gender: Gender = isFemenilGenero(genero) ? "Female" : "Male";
-  const rows = await listGlobalSitioOficialRankingRows(dbCategory, gender);
+  const rows = await listGlobalSitioOficialRankingRows(dbCategory, gender, "position");
   if (!rows.length) return 0;
 
   const normalizedId = jugadorId.trim();

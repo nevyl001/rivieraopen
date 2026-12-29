@@ -33,7 +33,7 @@ describe("h2hWinProbability", () => {
 });
 
 describe("decidePrediction", () => {
-  it("publishes H2H odds from the first decisive result", () => {
+  it("waits for three real meetings before publishing even one decisive result", () => {
     const result = decidePrediction({
       wins: 1,
       losses: 0,
@@ -42,6 +42,12 @@ describe("decidePrediction", () => {
       ratingA: null,
       ratingB: null,
     });
+    expect(result.forming).toBe(true);
+    expect(result.winProbabilityPercent).toBeUndefined();
+  });
+
+  it("calculates H2H after one win and two draws", () => {
+    const result = decidePrediction({ wins:1,losses:0,draws:2,timesFaced:3,ratingA:null,ratingB:null });
     expect(result.forming).toBe(false);
     expect(result.winProbabilityPercent).toBe(67);
     expect(result.lossProbabilityPercent).toBe(33);
@@ -106,4 +112,18 @@ describe("decidePrediction", () => {
     expect(result.winProbabilityPercent).toBeGreaterThanOrEqual(70);
     expect(result.lossProbabilityPercent).toBeLessThanOrEqual(30);
   });
+});
+
+import { attachRivalPrediction } from "@/lib/playerRivalConsolidation";
+
+it("keeps excluded matches out of the forecast without rewriting the record", () => {
+  const sample = { id:"a",date:null,eventName:"Liga",eventType:"liga",score:"6-4",won:true };
+  const rival = {id:"r",nombre:"R",foto:"",points:0,rank:0,wins:8,losses:0,draws:0,hasFaced:true,lastMatchDate:null,
+    matches:[sample,sample,{...sample,id:"b"},{...sample,id:"c",isWalkover:true},
+    {...sample,id:"d",round:"Cancelado"},{...sample,id:"e",score:"W/O"},
+    {...sample,id:"f",round:"Administrativo"},{...sample,id:"g",score:"0-0"}]};
+  expect(attachRivalPrediction(rival,3).forming).toBe(true);
+  rival.matches.push({...sample,id:"h"});
+  expect(attachRivalPrediction(rival,3).decisiveSample).toBe(3);
+  expect(rival.wins).toBe(8);
 });

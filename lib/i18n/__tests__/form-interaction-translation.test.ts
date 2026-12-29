@@ -14,7 +14,9 @@ import {
 import { Translations } from "@/lib/types";
 
 // Mock translations for testing form and interaction translation
-const mockTranslations: Translations = {
+import home from "@/lib/locales/es/home.json";
+import contact from "@/lib/locales/es/contact.json";
+const mockTranslations = {
   common: {
     navigation: {
       home: "Inicio",
@@ -70,6 +72,7 @@ const mockTranslations: Translations = {
       },
     },
     sections: {
+      ...home.sections,
       upcomingTournaments: "Próximos Torneos",
       upcomingTournamentsDescription:
         "Regístrate ahora para nuestros próximos torneos.",
@@ -189,6 +192,7 @@ const mockTranslations: Translations = {
     },
   },
   contact: {
+    ...contact,
     form: {
       contactUs: "Contáctanos",
       getInTouch: "Ponte en Contacto",

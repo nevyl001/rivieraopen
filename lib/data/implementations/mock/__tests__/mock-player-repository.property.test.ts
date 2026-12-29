@@ -180,7 +180,7 @@ describe("Property 3: Create-Retrieve Round Trip", () => {
             fc.record({
               tournamentId: fc.uuid(),
               placement: fc.constantFrom(1, 2) as fc.Arbitrary<1 | 2>,
-              date: fc.date().map((d) => d.toISOString().split("T")[0]),
+              date: fc.date({noInvalidDate:true}).map((d) => d.toISOString().split("T")[0]),
               club: fc.string({ minLength: 1, maxLength: 100 }),
               photos: fc.array(fc.webUrl(), { maxLength: 5 }),
             }),
@@ -242,7 +242,7 @@ describe("Property 3: Create-Retrieve Round Trip", () => {
             phone: fc.string({ minLength: 10, maxLength: 20 }),
           }),
           socials: fc.record({}),
-          tournamentResults: fc.constant([]),
+          tournamentResults: fc.constant<[]>([]),
         }),
         async (playerData) => {
           const repository = new MockPlayerRepository();
@@ -293,7 +293,7 @@ describe("Property 3: Create-Retrieve Round Trip", () => {
             phone: fc.string({ minLength: 10, maxLength: 20 }),
           }),
           socials: fc.record({}),
-          tournamentResults: fc.constant([]),
+          tournamentResults: fc.constant<[]>([]),
         }),
         async (playerData) => {
           const repository = new MockPlayerRepository();

@@ -8,7 +8,7 @@ import {
   PlayerRival,
   RivalMatch,
 } from "@/lib/types/playerHistory";
-import { collectRivalMatches } from "@/lib/playerRivalConsolidation";
+import { attachRivalPrediction, collectRivalMatches } from "@/lib/playerRivalConsolidation";
 import { narrativeFromRival } from "@/lib/rivalNarrative";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import { PlayerRivalHeadToHeadModal } from "@/components/players/PlayerRivalHeadToHeadModal";
@@ -91,6 +91,7 @@ export function PlayerRivalsSection({
   historyEvents = [],
 }: PlayerRivalsSectionProps) {
   const { t } = useTranslation("rankings");
+  const [expanded,setExpanded]=useState(false);
   const [search, setSearch] = useState("");
   const [activeRival, setActiveRival] = useState<PlayerRival | null>(null);
 
@@ -107,7 +108,11 @@ export function PlayerRivalsSection({
         : undefined,
     });
     const matches = mergeMatchLists(rival.sourceMatches, historyMatches);
-    setActiveRival({ ...rival, matches });
+    const prediction = attachRivalPrediction(
+      { ...rival, matches: [...(rival.sourceMatches ?? []), ...historyMatches] },
+      rival.predictionRating
+    );
+    setActiveRival({ ...rival, matches, prediction });
   }
 
   const query = normalizeSearch(search);
@@ -130,7 +135,7 @@ export function PlayerRivalsSection({
   if (!facedOthers.length) return null;
 
   return (
-    <div className="w-full max-w-full overflow-x-hidden">
+    <div className="passport-rivals w-full max-w-full">
       {!hideTitle && (
         <>
           <h2 className="mb-1 text-[10px] uppercase tracking-[0.18em] text-[#555]">
@@ -151,7 +156,7 @@ export function PlayerRivalsSection({
         <input
           type="search"
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={(event) => {setSearch(event.target.value);setExpanded(false)}}
           placeholder={t("profile.rivals.searchPlaceholder")}
           className="w-full max-w-full rounded-lg border border-[#2a2a2a] bg-[#111] py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-[#555] focus:border-[#444] focus:outline-none"
           aria-label={t("profile.rivals.searchPlaceholder")}
@@ -161,8 +166,8 @@ export function PlayerRivalsSection({
       {filtered.length === 0 ? (
         <p className="text-xs text-[#555]">{t("profile.rivals.searchEmpty")}</p>
       ) : (
-        <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-3">
-          {filtered.map((rival) => {
+        <div className="passport-rivals-grid">
+          {(expanded?filtered:filtered.slice(0,12)).map((rival) => {
             const faced =
               rival.timesFaced ?? rival.wins + rival.losses + rival.draws;
             const h2hScore =
@@ -209,7 +214,7 @@ export function PlayerRivalsSection({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="truncate text-sm font-medium text-white">
+                      <p className="break-words text-base font-medium text-white">
                         {rival.nombre}
                       </p>
                       <span
@@ -218,7 +223,7 @@ export function PlayerRivalsSection({
                         {h2hScore}
                       </span>
                     </div>
-                    <p className="mt-0.5 truncate text-[11px] text-[#666]">
+                    <p className="mt-0.5 break-words text-xs text-[#666]">
                       {rival.rivieraId ? (
                         <span className="text-[#888]">{rival.rivieraId}</span>
                       ) : null}
@@ -244,6 +249,7 @@ export function PlayerRivalsSection({
         </div>
       )}
 
+      {filtered.length>12&&<button type="button" className="passport-more" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?"Mostrar menos":"Ver todas las rivalidades ("+filtered.length+")"}</button>}
       {activeRival && (
         <PlayerRivalHeadToHeadModal
           rival={activeRival}

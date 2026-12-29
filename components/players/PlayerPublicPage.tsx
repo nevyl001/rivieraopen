@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Container } from "@/components/ui";
-import { PlayerProfile, PlayerPersonalInfo } from "@/components/players/PlayerProfile";
+import "./passport.css";
+import {
+  PlayerProfile,
+  PlayerPersonalInfo,
+} from "@/components/players/PlayerProfile";
 import { PlayerStatsGrid } from "@/components/players/PlayerStatsGrid";
 import { PlayerHistorySection } from "@/components/players/PlayerHistorySection";
 import { PlayerRivalsSection } from "@/components/players/PlayerRivalsSection";
-import { PlayerSeasonRatingRow } from "@/components/players/PlayerSeasonRatingRow";
 import { PlayerCareerSummarySection } from "@/components/players/PlayerCareerSummarySection";
 import { PlayerClubsSection } from "@/components/players/PlayerClubsSection";
 import { PlayerPartnersSection } from "@/components/players/PlayerPartnersSection";
@@ -26,33 +28,34 @@ export function PlayerPublicPage({ player }: PlayerPublicPageProps) {
 
   const hasPersonalInfo = Boolean(
     player.age ||
-      player.manoDominante ||
-      player.enCancha ||
-      player.paisCodigo?.trim()
+    player.manoDominante ||
+    player.enCancha ||
+    player.paisCodigo?.trim(),
   );
 
-  const historyEvents = player.passportHistoryEvents ?? player.historyEvents ?? [];
+  const historyEvents =
+    player.passportHistoryEvents ?? player.historyEvents ?? [];
   const achievements = player.achievements ?? [];
   const achievementsDefaultOpen = achievements.length <= 3;
   const facedRivals = (player.rivals ?? []).filter((rival) => rival.hasFaced);
   const playerDisplayName = `${player.firstName} ${player.lastName}`.trim();
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#0a0a0a] pt-20 pb-24 lg:pt-32 lg:pb-16">
-      <Container size="md" className="max-w-full overflow-x-hidden px-3 sm:px-4">
+    <div className="ro-passport min-h-screen bg-neutral-950 text-white pt-24 pb-28 lg:pt-28 lg:pb-16">
+      <div className="passport-shell">
         <Link
           href="/rankings"
-          className="mb-3 flex w-full max-w-full items-center justify-center gap-2 rounded-lg border border-[#333] bg-[#111] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:border-[#555] hover:bg-[#1a1a1a] lg:mb-8 lg:inline-flex lg:w-auto lg:justify-start"
+          className="mb-4 inline-flex items-center gap-2 py-1 text-sm text-neutral-300 hover:text-white"
         >
           <ArrowLeft size={18} className="shrink-0 text-white" />
           <span className="whitespace-nowrap">Volver a Rankings</span>
         </Link>
 
-        <div className="space-y-3 lg:space-y-6">
+        <div className="passport-layout">
           <PlayerProfile player={player} />
 
           {/* Mobile: compact accordions */}
-          <div className="space-y-3 lg:hidden">
+          <div className="passport-detail space-y-4 lg:hidden">
             {player.careerSummary && (
               <PassportAccordion title={t("passport.careerTitle")} defaultOpen>
                 <PlayerCareerSummarySection
@@ -61,8 +64,6 @@ export function PlayerPublicPage({ player }: PlayerPublicPageProps) {
                 />
               </PassportAccordion>
             )}
-
-            <PlayerSeasonRatingRow player={player} />
 
             {hasPersonalInfo && (
               <PassportAccordion
@@ -80,7 +81,9 @@ export function PlayerPublicPage({ player }: PlayerPublicPageProps) {
               <PlayerStatsGrid player={player} hideTitle />
             </PassportAccordion>
 
-            {player.careerSummary && (
+            {player.careerSummary?.participatedClubs.some(
+              (c) => c.eventCount > 0,
+            ) && (
               <PassportAccordion
                 title={t("passport.clubsPlayedTitle")}
                 subtitle={t("passport.clubsPlayedSubtitle")}
@@ -105,16 +108,18 @@ export function PlayerPublicPage({ player }: PlayerPublicPageProps) {
               </PassportAccordion>
             )}
 
-            <PassportAccordion
-              title={t("profile.activityHistory")}
-              defaultOpen={false}
-            >
-              <PlayerHistorySection
-                events={historyEvents}
-                achievementCount={achievements.length}
-                hideTitle
-              />
-            </PassportAccordion>
+            {historyEvents.length > 0 && (
+              <PassportAccordion
+                title={t("profile.activityHistory")}
+                defaultOpen={false}
+              >
+                <PlayerHistorySection
+                  events={historyEvents}
+                  achievementCount={achievements.length}
+                  hideTitle
+                />
+              </PassportAccordion>
+            )}
 
             {facedRivals.length > 0 && (
               <PassportAccordion
@@ -145,13 +150,11 @@ export function PlayerPublicPage({ player }: PlayerPublicPageProps) {
             )}
           </div>
 
-          {/* Desktop: layout original */}
-          <div className="hidden space-y-6 lg:block">
+          {/* Detalle deportivo */}
+          <div className="passport-detail hidden space-y-6 lg:block">
             {player.careerSummary && (
               <PlayerCareerSummarySection summary={player.careerSummary} />
             )}
-
-            <PlayerSeasonRatingRow player={player} />
 
             <div
               className={`grid grid-cols-1 gap-6 border-t border-[#222] pt-6 ${
@@ -165,7 +168,9 @@ export function PlayerPublicPage({ player }: PlayerPublicPageProps) {
             </div>
 
             {player.careerSummary && (
-              <PlayerClubsSection clubs={player.careerSummary.participatedClubs} />
+              <PlayerClubsSection
+                clubs={player.careerSummary.participatedClubs}
+              />
             )}
 
             {achievements.length > 0 && (
@@ -191,7 +196,7 @@ export function PlayerPublicPage({ player }: PlayerPublicPageProps) {
             )}
           </div>
         </div>
-      </Container>
+      </div>
 
       <PassportMobileActionBar player={player} />
     </div>

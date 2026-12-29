@@ -113,7 +113,8 @@ async function fetchContactByIds(
  */
 export async function getRankingPublico(
   categoria: string,
-  genero: Gender = "Male"
+  genero: Gender = "Male",
+  limit?: number
 ): Promise<Player[]> {
   try {
     const supabase = getSupabaseClient();
@@ -126,27 +127,28 @@ export async function getRankingPublico(
       ? "Open"
       : categoria) as Category;
 
-    const rows = await listGlobalSitioOficialRankingRows(dbCategory, genero);
+    const rows = await listGlobalSitioOficialRankingRows(dbCategory, genero, "player", limit);
     if (!rows.length) return [];
 
     const sorted = [...rows].sort(
       (a, b) => Number(b.puntos_totales ?? 0) - Number(a.puntos_totales ?? 0)
     );
 
-    const ids = sorted.map((row) => row.id);
+    const selected = limit ? sorted.filter(row => row.id).slice(0, limit) : sorted;
+    const ids = selected.map((row) => row.id);
     const [contactMap, rivieraIdMap] = await Promise.all([
       fetchContactByIds(ids),
       fetchPublicRivieraIdsByJugadorIds(ids),
     ]);
 
-    return sorted
+    return selected
       .map((row, index) =>
         mapRowToPlayer(
           row,
           contactMap.get(row.id),
           rivieraIdMap.get(row.id),
           getCompetitionRankAtIndex(
-            sorted,
+            selected,
             index,
             (entry) => Number(entry.puntos_totales ?? 0)
           ),
@@ -178,7 +180,7 @@ export async function getJugadoresDestacados(): Promise<Player[]> {
   const seen = new Set<string>();
 
   for (const { category, limit } of FEATURED_CATEGORIES) {
-    const players = await getRankingPublico(category, "Male");
+    const players = await getRankingPublico(category, "Male", limit);
     for (const player of players.slice(0, limit)) {
       if (seen.has(player.id)) continue;
       seen.add(player.id);
@@ -186,7 +188,7 @@ export async function getJugadoresDestacados(): Promise<Player[]> {
     }
   }
 
-  const topFemale = (await getRankingPublico("Open", "Female"))[0];
+  const topFemale = (await getRankingPublico("Open", "Female", 1))[0];
   if (topFemale && !seen.has(topFemale.id)) {
     featured.push(topFemale);
   }

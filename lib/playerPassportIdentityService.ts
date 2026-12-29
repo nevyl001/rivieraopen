@@ -106,7 +106,7 @@ export async function fetchPublicJugadorIdForRivieraId(
   return typeof data === "string" && data.trim() ? data.trim() : null;
 }
 
-const RIVIERA_ID_BATCH_SIZE = 200;
+const RIVIERA_ID_BATCH_SIZE = 100;
 
 export async function fetchPublicRivieraIdsByJugadorIds(
   jugadorIds: string[]
@@ -117,41 +117,27 @@ export async function fetchPublicRivieraIdsByJugadorIds(
   const supabase = getSupabaseClient();
   if (!supabase) return map;
 
-  const unique = [...new Set(jugadorIds)];
-  const chunks: string[][] = [];
-  for (let i = 0; i < unique.length; i += RIVIERA_ID_BATCH_SIZE) {
-    chunks.push(unique.slice(i, i + RIVIERA_ID_BATCH_SIZE));
-  }
-
-  const batches = await Promise.all(
-    chunks.map((chunk) =>
-      supabase.rpc("list_public_rival_identity_map", { p_jugador_ids: chunk })
-    )
-  );
-
-  if (batches.every((batch) => !batch.error)) {
-    for (const { data } of batches) {
-      for (const raw of (data ?? []) as Record<string, unknown>[]) {
-        const rivieraId = normalizeRivieraId(
-          typeof raw.public_riviera_id === "string"
-            ? raw.public_riviera_id
-            : null
-        );
-        if (rivieraId) map.set(String(raw.jugador_id), rivieraId);
+  const ids = [...new Set(jugadorIds)];
+  for (let start = 0; start < ids.length; start += RIVIERA_ID_BATCH_SIZE) {
+    const batch = ids.slice(start, start + RIVIERA_ID_BATCH_SIZE);
+    const { data, error } = await supabase.rpc(
+      "get_public_riviera_ids_for_jugadores",
+      { p_jugador_ids: batch }
+    );
+    if (error) {
+      // Only older deployments without the batch RPC need per-player lookups.
+      if (error.code === "PGRST202" || error.code === "42883") {
+        for (const id of batch) {
+          const value = await getPublicRivieraIdForJugador(id);
+          if (value) map.set(id, value);
+        }
       }
+      continue;
     }
-    return map;
-  }
-
-  const entries = await Promise.all(
-    jugadorIds.map(async (jugadorId) => {
-      const rivieraId = await getPublicRivieraIdForJugador(jugadorId);
-      return rivieraId ? ([jugadorId, rivieraId] as const) : null;
-    })
-  );
-
-  for (const entry of entries) {
-    if (entry) map.set(entry[0], entry[1]);
+    for (const row of data ?? []) {
+      const id = normalizeRivieraId(row.riviera_id);
+      if (id && batch.includes(row.jugador_id)) map.set(row.jugador_id, id);
+    }
   }
 
   return map;

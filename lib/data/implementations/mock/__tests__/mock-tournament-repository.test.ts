@@ -5,8 +5,15 @@ import { Category, TournamentStatus, TournamentGenre } from "@/lib/types";
 describe("MockTournamentRepository", () => {
   let repository: MockTournamentRepository;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     repository = new MockTournamentRepository();
+    // La colección de ejemplo solo contiene torneos finalizados de quinta.
+    // Incluir un caso positivo para cada filtro sin alterar el catálogo.
+    const [base] = await repository.getAll();
+    await repository.create({
+      ...base, name: "Próximo Open", status: "upcoming", registrationOpen: true,
+      categories: [{id:"fixture-open",tournamentId:"fixture",category:"Open"}],
+    });
   });
 
   describe("getAll", () => {
@@ -207,6 +214,7 @@ describe("MockTournamentRepository", () => {
         genre: "Open" as TournamentGenre,
         categories: [
           {
+            id: "fixture-category", tournamentId: "fixture",
             category: "Open" as Category,
             maxTeams: 16,
             registeredTeams: 0,
@@ -237,6 +245,7 @@ describe("MockTournamentRepository", () => {
         genre: "Open" as TournamentGenre,
         categories: [
           {
+            id: "fixture-category", tournamentId: "fixture",
             category: "Open" as Category,
             maxTeams: 16,
             registeredTeams: 0,
@@ -262,6 +271,7 @@ describe("MockTournamentRepository", () => {
         genre: "Open" as TournamentGenre,
         categories: [
           {
+            id: "fixture-category", tournamentId: "fixture",
             category: "Open" as Category,
             maxTeams: 16,
             registeredTeams: 0,
@@ -288,6 +298,7 @@ describe("MockTournamentRepository", () => {
         genre: "Women" as TournamentGenre,
         categories: [
           {
+            id: "fixture-category", tournamentId: "fixture",
             category: "1" as Category,
             maxTeams: 8,
             registeredTeams: 0,
@@ -432,6 +443,7 @@ describe("MockTournamentRepository", () => {
       const tournament = allTournaments[0];
 
       const newCategory = {
+        id: "fixture-category", tournamentId: "fixture",
         category: "2" as Category,
         maxTeams: 8,
         registeredTeams: 0,
@@ -444,6 +456,7 @@ describe("MockTournamentRepository", () => {
 
     it("should throw NotFoundError for invalid ID", async () => {
       const newCategory = {
+        id: "fixture-category", tournamentId: "fixture",
         category: "2" as Category,
         maxTeams: 8,
         registeredTeams: 0,

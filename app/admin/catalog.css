@@ -1,0 +1,243 @@
+.nc {
+  --ink: #fafafa;
+  --muted: #acacb5;
+  --line: #ffffff1f;
+  --panel: #101014;
+  --base: #060608;
+  background: var(--base);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: clamp(112px, 15vh, 175px) 18px 84px;
+  font-variant-numeric: tabular-nums;
+}
+.nc-wrap {
+  max-width: 1040px;
+  margin: auto;
+}
+.nc-login {
+  max-width: 450px;
+}
+.nc header,
+.nc-over,
+.nc h2,
+.nc button,
+.nc-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nc header {
+  justify-content: space-between;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+.nc-over {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.nc h1 {
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  margin: 12px 0;
+}
+.nc p,
+.nc small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.nc p[role] {
+  margin-top: 18px;
+  color: var(--ink);
+}
+.nc-grid,
+.nc-edit {
+  display: grid;
+  gap: 20px;
+  margin-top: 32px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.nc-box {
+  padding: clamp(18px, 3vw, 32px);
+  border-radius: 22px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.nc h2 {
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+.nc h2 span {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  padding: 3px 10px;
+  border-radius: 50px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.nc button {
+  cursor: pointer;
+  min-height: 44px;
+  font-size: 14px;
+  justify-content: center;
+  border-radius: 12px;
+  font-weight: 550;
+}
+.nc .nc-main {
+  background: var(--ink);
+  color: var(--base);
+  padding: 12px 20px;
+  margin-top: 22px;
+}
+.nc .nc-main:hover {
+  opacity: 0.85;
+}
+.nc .nc-ghost {
+  color: var(--muted);
+}
+.nc button:hover {
+  color: var(--ink);
+}
+.nc .nc-main:hover {
+  color: var(--base);
+}
+.nc .nc-row {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  text-align: left;
+  padding: 20px 0;
+  gap: 14px;
+  justify-content: flex-start;
+}
+.nc-row:hover {
+  background: var(--line);
+}
+.nc-row svg {
+  margin-left: auto;
+  color: var(--muted);
+  flex: none;
+}
+.nc-row strong {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.nc-row small {
+  display: block;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.nc-row span {
+  overflow-wrap: anywhere;
+}
+.nc-row img,
+.nc-date {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--base);
+}
+.nc-date {
+  font-size: 20px;
+  text-align: center;
+  line-height: 1.2;
+}
+.nc-date small {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.nc .nc-edit {
+  display: grid;
+  max-width: 800px;
+}
+.nc label,
+.nc legend {
+  display: block;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.nc input:not([type="checkbox"]),
+.nc textarea,
+.nc select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 7px;
+  padding: 12px;
+  background: var(--base);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  color-scheme: dark;
+}
+.nc textarea {
+  min-height: 105px;
+}
+.nc :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.nc input[type="checkbox"] {
+  accent-color: var(--ink);
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+}
+.nc fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+}
+.nc-password {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.nc-login .nc-password {
+  margin-top: 24px;
+}
+.nc-actions {
+  justify-content: space-between;
+}
+.nc-actions .nc-main {
+  margin: 0;
+}
+.nc button:disabled {
+  opacity: 0.55;
+}
+@media (min-width: 760px) {
+  .nc-grid,
+  .nc .nc-edit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nc-edit > * {
+    grid-column: 1/-1;
+  }
+  .nc-edit
+    > label:has(
+      [name="club"],
+      [name="location"],
+      [name="date"],
+      [name="genre"]
+    ) {
+    grid-column: auto;
+  }
+}
