@@ -1,4 +1,5 @@
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { listExpressTorneoIdsForOrganizer } from "@/lib/expressTorneoIndex";
 import { PlayerStatsSummary } from "@/lib/types";
 
 const RANKING_ORGANIZADOR_ID =
@@ -100,16 +101,9 @@ function belongsToOrganizador(
 async function getOrgTorneoExpressIds(
   organizadorId: string
 ): Promise<Set<string>> {
-  const supabase = getSupabaseClient();
-  if (!supabase) return new Set();
-
-  const { data, error } = await supabase
-    .from("torneo_express")
-    .select("id")
-    .eq("organizador_id", organizadorId);
-
-  if (error || !data?.length) return new Set();
-  return new Set(data.map((row) => row.id as string));
+  const { ids, error } = await listExpressTorneoIdsForOrganizer(organizadorId);
+  if (error || !ids.length) return new Set();
+  return new Set(ids);
 }
 
 /**

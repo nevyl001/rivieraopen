@@ -9,7 +9,11 @@ import { buildCanonicalPlayerProfileUrl } from "@/lib/playerPassportUrls";
 import { getJugadorPublico } from "@/lib/playerService";
 import { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 interface PlayerPageProps {
   params: Promise<{

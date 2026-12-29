@@ -1,4 +1,5 @@
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { listExpressGrupoIdsForOrganizer } from "@/lib/expressTorneoIndex";
 import { PlayerStatsSummary } from "@/lib/types";
 
 const RANKING_ORGANIZADOR_ID =
@@ -151,23 +152,10 @@ async function computeFromExpressPartidos(
   const supabase = getSupabaseClient();
   if (!supabase) return stats;
 
-  const { data: torneos, error: torneosError } = await supabase
-    .from("torneo_express")
-    .select("id")
-    .eq("organizador_id", organizadorId);
+  const { ids: grupoIds, error: gruposError } =
+    await listExpressGrupoIdsForOrganizer(organizadorId);
 
-  if (torneosError || !torneos?.length) return stats;
-
-  const torneoIds = torneos.map((row) => row.id as string);
-
-  const { data: grupos, error: gruposError } = await supabase
-    .from("torneo_express_grupos")
-    .select("id")
-    .in("torneo_id", torneoIds);
-
-  if (gruposError || !grupos?.length) return stats;
-
-  const grupoIds = grupos.map((row) => row.id as string);
+  if (gruposError || !grupoIds.length) return stats;
 
   const { data: partidos, error: partidosError } = await supabase
     .from("torneo_express_partidos")

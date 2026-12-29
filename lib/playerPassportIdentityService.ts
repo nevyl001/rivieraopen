@@ -106,6 +106,8 @@ export async function fetchPublicJugadorIdForRivieraId(
   return typeof data === "string" && data.trim() ? data.trim() : null;
 }
 
+const RIVIERA_ID_BATCH_SIZE = 100;
+
 export async function fetchPublicRivieraIdsByJugadorIds(
   jugadorIds: string[]
 ): Promise<Map<string, string>> {
@@ -114,14 +116,16 @@ export async function fetchPublicRivieraIdsByJugadorIds(
 
   const supabase = getSupabaseClient();
   if (!supabase) return map;
+
   const ids = [...new Set(jugadorIds)];
-  for (let start = 0; start < ids.length; start += 100) {
-    const batch = ids.slice(start, start + 100);
-    const { data, error } = await supabase.rpc("get_public_riviera_ids_for_jugadores", {
-      p_jugador_ids: batch,
-    });
+  for (let start = 0; start < ids.length; start += RIVIERA_ID_BATCH_SIZE) {
+    const batch = ids.slice(start, start + RIVIERA_ID_BATCH_SIZE);
+    const { data, error } = await supabase.rpc(
+      "get_public_riviera_ids_for_jugadores",
+      { p_jugador_ids: batch }
+    );
     if (error) {
-      // Compatibility only for a database without the batch RPC.
+      // Only older deployments without the batch RPC need per-player lookups.
       if (error.code === "PGRST202" || error.code === "42883") {
         for (const id of batch) {
           const value = await getPublicRivieraIdForJugador(id);
@@ -240,11 +244,21 @@ async function fetchOrganizerAccessRows(
   });
 }
 
+const ORGANIZER_NAME_TABLES = ["organizadores", "profiles", "users"] as const;
+const ORGANIZER_NAME_KEYS = [
+  "nombre",
+  "name",
+  "club_name",
+  "nombre_club",
+  "display_name",
+  "business_name",
+];
+
 async function fetchOrganizerName(organizerId: string): Promise<string | null> {
   const supabase = getSupabaseClient();
   if (!supabase || !organizerId.trim()) return null;
 
-  for (const table of ["organizadores", "profiles", "users"]) {
+  for (const table of ORGANIZER_NAME_TABLES) {
     const { data, error } = await supabase
       .from(table)
       .select("*")
@@ -259,14 +273,7 @@ async function fetchOrganizerName(organizerId: string): Promise<string | null> {
     }
 
     const row = data as Record<string, unknown> | null;
-    const name = pickString(row, [
-      "nombre",
-      "name",
-      "club_name",
-      "nombre_club",
-      "display_name",
-      "business_name",
-    ]);
+    const name = pickString(row, ORGANIZER_NAME_KEYS);
     if (name) return name;
   }
 
@@ -277,13 +284,32 @@ export async function fetchOrganizerNamesByIds(
   organizerIds: string[]
 ): Promise<Map<string, string>> {
   const map = new Map<string, string>();
-  const unique = [...new Set(organizerIds.filter(Boolean))];
-  await Promise.all(
-    unique.map(async (id) => {
-      const name = await fetchOrganizerName(id);
-      if (name) map.set(id, name);
-    })
-  );
+  let pending = [...new Set(organizerIds.filter((id) => id?.trim()))];
+  const supabase = getSupabaseClient();
+  if (!supabase || !pending.length) return map;
+
+  for (const table of ORGANIZER_NAME_TABLES) {
+    if (!pending.length) break;
+
+    const { data, error } = await supabase
+      .from(table)
+      .select("*")
+      .in("id", pending);
+
+    if (error) {
+      if (!isMissingRelationError(error.message)) {
+        console.error(`fetchOrganizerNamesByIds(${table}):`, error.message);
+      }
+      continue;
+    }
+
+    for (const raw of (data ?? []) as Record<string, unknown>[]) {
+      const name = pickString(raw, ORGANIZER_NAME_KEYS);
+      if (name) map.set(String(raw.id), name);
+    }
+    pending = pending.filter((id) => !map.has(id));
+  }
+
   return map;
 }
 

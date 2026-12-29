@@ -1,4 +1,5 @@
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { listExpressTorneoIdsForOrganizer } from "@/lib/expressTorneoIndex";
 import { dbCategoryToUi } from "@/lib/categoryUtils";
 import { fetchRetaMatchesForEvent } from "@/lib/retaHistoryService";
 import { partidosDetalleToPlayerHistory } from "@/lib/partidosDetalleService";
@@ -98,15 +99,8 @@ function resolveEventName(
 async function getOrgTorneoExpressIds(
   organizadorId: string
 ): Promise<Set<string>> {
-  const supabase = getSupabaseClient();
-  if (!supabase) return new Set();
-
-  const { data } = await supabase
-    .from("torneo_express")
-    .select("id")
-    .eq("organizador_id", organizadorId);
-
-  return new Set((data ?? []).map((row) => row.id as string));
+  const { ids } = await listExpressTorneoIdsForOrganizer(organizadorId);
+  return new Set(ids);
 }
 
 export async function getPlayerHistoryEvents(

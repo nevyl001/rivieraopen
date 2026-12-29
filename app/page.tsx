@@ -5,7 +5,7 @@ import { FeaturedPlayersServer } from "@/components/home/FeaturedPlayersServer";
 import { FeaturedGalleryServer } from "@/components/home/FeaturedGalleryServer";
 import { FeaturedSponsors } from "@/components/home/FeaturedSponsors";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function Home() {
   const { sponsors } = await getPublications();

@@ -1,11 +1,15 @@
 import { MetadataRoute } from "next";
 import { getPublications } from "@/lib/publications";
-export const dynamic = "force-dynamic";
-import { fetchPublicRivieraIdsByJugadorIds, loadPlayerPassportIdentity } from "@/lib/playerPassportIdentityService";
+import {
+  fetchPublicRivieraIdsByJugadorIds,
+  loadPlayerPassportIdentity,
+} from "@/lib/playerPassportIdentityService";
 import { resolveShareProfileUrl } from "@/lib/playerPassportUrls";
 import { listGlobalSitioOficialRankingRows } from "@/lib/globalRankingPosition";
 import { uiCategoryToDb } from "@/lib/categoryUtils";
 import { Category, Gender } from "@/lib/types";
+
+export const revalidate = 86400;
 
 const RANKING_CATEGORIES: Category[] = ["Open", "1", "2", "3", "4", "5", "6"];
 const RANKING_GENDERS: Gender[] = ["Male", "Female"];
@@ -14,10 +18,12 @@ async function listPublicPlayersForSitemap(): Promise<string[]> {
   const playerIds = new Set<string>();
 
   for (const category of RANKING_CATEGORIES) {
+    const dbCategory = uiCategoryToDb(category);
+    if (!dbCategory) continue;
     for (const gender of RANKING_GENDERS) {
-      const dbCategory = uiCategoryToDb(category);
-      if (!dbCategory) continue;
-      const players = await listGlobalSitioOficialRankingRows(dbCategory, gender, "sitemap");
+      const players = await listGlobalSitioOficialRankingRows(
+        dbCategory, gender, "sitemap"
+      );
       for (const player of players) {
         if (player.id) playerIds.add(player.id);
       }
@@ -57,13 +63,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const publicIds = await fetchPublicRivieraIdsByJugadorIds(publicPlayerIds);
   const playerPages: MetadataRoute.Sitemap = [];
   for (const playerId of publicPlayerIds) {
-      const rivieraId = publicIds.get(playerId) ?? (await loadPlayerPassportIdentity(playerId)).rivieraId;
-      playerPages.push({
-        url: resolveShareProfileUrl(playerId, rivieraId),
-        lastModified: new Date(),
-        changeFrequency: "monthly" as const,
-        priority: 0.6,
-      });
+    const rivieraId =
+      publicIds.get(playerId) ??
+      (await loadPlayerPassportIdentity(playerId)).rivieraId;
+    playerPages.push({
+      url: resolveShareProfileUrl(playerId, rivieraId),
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    });
   }
 
   return [...staticPages, ...tournamentPages, ...playerPages];

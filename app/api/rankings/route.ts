@@ -11,5 +11,9 @@ export async function GET(request: NextRequest) {
   const genero: Gender = generoParam === "Female" ? "Female" : "Male";
 
   const players = await getRankingPublico(categoria, genero);
-  return NextResponse.json(players);
+  return NextResponse.json(players, {
+    headers: {
+      "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600",
+    },
+  });
 }
