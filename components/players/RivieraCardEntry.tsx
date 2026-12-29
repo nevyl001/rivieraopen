@@ -2,9 +2,28 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { useLocale } from "@/lib/contexts/LocaleContext";
 
 const app = "https://appriviera.rivieraopen.com";
+const title = "Riviera Privileges";
+const copy = {
+  es: {
+    subtitle: "Tu identidad deportiva digital.",
+    enter: "Ingresar a Mi Espacio",
+    retry: "Reintentar consulta de Riviera Privileges",
+    loading: "Consultando credencial…",
+    restricted: "El servicio está en pausa. Inténtalo más tarde.",
+  },
+  en: {
+    subtitle: "Your digital sports identity.",
+    enter: "Go to My Space",
+    retry: "Retry Riviera Privileges check",
+    loading: "Checking credentials…",
+    restricted: "The service is temporarily unavailable. Try again later.",
+  },
+};
+
 type Access = "loading" | "issued" | "new" | "restricted" | "offline";
 
 export function RivieraCardEntry({ id }: { id?: string | null }) {
@@ -70,15 +89,13 @@ function CardStatus({ rid }: { rid: string }) {
     };
   }, [rid, attempt]);
 
-  const label =
-    access === "issued"
-      ? "Acceder a mi Riviera Card"
-      : "Descargar mi Riviera Card";
+  const { locale } = useLocale();
+  const text = copy[locale];
   const button =
     "flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-3 py-3 text-center text-sm font-semibold text-black transition hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
   return (
     <section
-      aria-label="Riviera Card"
+      aria-label={title}
       className="space-y-3 rounded-2xl border border-white/15 bg-neutral-900 p-4 text-left text-white"
     >
       <div className="flex items-center gap-3">
@@ -91,10 +108,10 @@ function CardStatus({ rid }: { rid: string }) {
         />
         <div>
           <h2 className="text-base font-semibold tracking-tight">
-            Riviera Card
+            {title}
           </h2>
           <p className="text-xs text-neutral-300">
-            Tu identidad deportiva digital.
+            {text.subtitle}
           </p>
         </div>
       </div>
@@ -107,7 +124,7 @@ function CardStatus({ rid }: { rid: string }) {
             retry((n) => n + 1);
           }}
         >
-          Reintentar consulta de Riviera Card
+          {text.retry}
         </button>
       ) : access === "new" || access === "issued" ? (
         <a
@@ -115,8 +132,8 @@ function CardStatus({ rid }: { rid: string }) {
           href={app + "/mi-riviera-card/" + rid}
           referrerPolicy="no-referrer"
         >
-          {label}
-          <ArrowUpRight size={17} aria-hidden />
+          {text.enter}
+          <ArrowRight size={17} aria-hidden />
         </a>
       ) : (
         <button
@@ -124,12 +141,12 @@ function CardStatus({ rid }: { rid: string }) {
           type="button"
           className={button + " disabled:opacity-60"}
         >
-          {access === "loading" ? "Consultando credencial…" : label}
+          {access === "loading" ? text.loading : text.enter}
         </button>
       )}
       {access === "restricted" && (
         <p className="text-center text-xs text-neutral-300">
-          El servicio está en pausa. Inténtalo más tarde.
+          {text.restricted}
         </p>
       )}
     </section>
