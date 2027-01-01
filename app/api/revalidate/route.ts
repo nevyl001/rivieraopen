@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { privateJson } from "@/lib/privateJson";
 
 export const dynamic = "force-dynamic";
 
@@ -18,13 +19,13 @@ function secretMatches(provided: string | null, expected: string): boolean {
 export async function POST(request: NextRequest) {
   const expected = process.env.REVALIDATE_SECRET?.trim();
   if (!expected) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return privateJson({ error: "Not found" }, { status: 404 });
   }
 
   if (!secretMatches(request.headers.get("x-revalidate-secret"), expected)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return privateJson({ error: "Unauthorized" }, { status: 401 });
   }
 
   revalidatePath("/", "layout");
-  return NextResponse.json({ revalidated: true, at: new Date().toISOString() });
+  return privateJson({ revalidated: true, at: new Date().toISOString() });
 }

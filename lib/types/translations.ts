@@ -60,6 +60,7 @@ export interface HomeTranslations {
     featuredPlayersKicker: string;
     featuredPlayersLine1: string;
     featuredPlayersLine2: string;
+    featuredPlayersEmpty: string;
     featuredPlayersDescription: string;
     gallery: string;
     galleryDescription: string;
