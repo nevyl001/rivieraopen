@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { privateJson } from "@/lib/privateJson";
 import { archiveRetaResults } from "@/lib/retaArchiveService";
 import { isRetaArchiveAuthorized } from "@/lib/retaArchiveApiAuth";
 
@@ -20,12 +21,12 @@ export async function POST(
   context: { params: Promise<{ retaId: string }> }
 ) {
   if (!isRetaArchiveAuthorized(request)) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    return privateJson({ error: "No autorizado" }, { status: 401 });
   }
 
   const { retaId } = await context.params;
   if (!retaId?.trim()) {
-    return NextResponse.json({ error: "retaId requerido" }, { status: 400 });
+    return privateJson({ error: "retaId requerido" }, { status: 400 });
   }
 
   let force = false;
@@ -39,8 +40,8 @@ export async function POST(
   const result = await archiveRetaResults(retaId.trim(), { force });
 
   if (result.errors.length && result.updated === 0 && result.alreadyArchived === 0) {
-    return NextResponse.json(result, { status: 422 });
+    return privateJson(result, { status: 422 });
   }
 
-  return NextResponse.json(result);
+  return privateJson(result);
 }
