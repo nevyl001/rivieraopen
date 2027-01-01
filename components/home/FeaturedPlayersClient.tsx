@@ -281,7 +281,7 @@ export function FeaturedPlayersClient({
       <section className="bg-[#0A0A0A] py-16 md:py-20">
         <Container>
           <p className="font-[family-name:var(--font-fp-sans)] text-sm text-[#8A8A8A]">
-            No featured players available yet. Check back soon!
+            {t("sections.featuredPlayersEmpty")}
           </p>
         </Container>
       </section>
