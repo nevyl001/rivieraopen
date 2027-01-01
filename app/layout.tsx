@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Stack_Sans_Headline } from "next/font/google";
 import { LayoutWrapper } from "@/components/layout/LayoutWrapper";
+import { mexicoYear } from "@/lib/mexicoYear";
 import "./globals.css";
 
 const inter = Inter({
@@ -95,7 +96,7 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${stackSansHeadline.variable} antialiased`}
       >
-        <LayoutWrapper>{children}</LayoutWrapper>
+        <LayoutWrapper footerYear={mexicoYear()}>{children}</LayoutWrapper>
       </body>
     </html>
   );

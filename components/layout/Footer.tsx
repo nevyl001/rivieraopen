@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
+import { mexicoYear } from "@/lib/mexicoYear";
 import { Instagram, Facebook, Mail, Phone, MapPin } from "lucide-react";
 import { TikTokIcon } from "@/components/ui/TikTokIcon";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
@@ -13,9 +15,20 @@ import {
   CONTACT_WHATSAPP_URL,
 } from "@/lib/constants/contact";
 
-export function Footer() {
+function subscribeToYearChange(refresh: () => void) {
+  window.addEventListener("pageshow", refresh);
+  document.addEventListener("visibilitychange", refresh);
+  return () => {
+    window.removeEventListener("pageshow", refresh);
+    document.removeEventListener("visibilitychange", refresh);
+  };
+}
+
+export function Footer({ serverYear }: { serverYear: string }) {
   const { t } = useTranslation("common");
-  const currentYear = new Date().getFullYear();
+  // La página en caché puede haberse generado antes de Año Nuevo.
+  // Hidratar con el valor del HTML y actualizarlo después según la hora de México.
+  const currentYear = useSyncExternalStore(subscribeToYearChange, mexicoYear, () => serverYear);
 
   return (
     <footer className="bg-background text-white">
